@@ -1,0 +1,72 @@
+/* 宽屏等比扩展直播画面并消除底部灰条（仅作用于非全屏模式，全屏/网页全屏保留原生自适应与自动隐藏） */
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) {
+  overflow-x: hidden !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="playerWrap__"] {
+  margin-top: 60px !important;
+  padding: 8px 16px !important;
+  height: calc(100vh - 60px) !important;
+  min-height: calc(100vh - 60px) !important;
+  box-sizing: border-box !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="playerWrap__"] > div:has([class*="stage__"]),
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="stage__"] {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) #js-player-main {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) #js-player-main > [class*="player__"] {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="player__"] [class*="title__"] {
+  width: 100% !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="sidebar__"],
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) #js-player-asideMain {
+  height: 100% !important;
+}
+
+/* 回收视频下方 50px 控制栏占位，视频铺满至底部；控制栏改为悬停浮层显示 */
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="player__"] [class*="stream__"] {
+  bottom: 0 !important;
+  height: auto !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="stream__"] [class*="case__"] {
+  bottom: 0 !important;
+  z-index: 30 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.18s ease !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="stream__"]:hover [class*="case__"],
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="stream__"] [class*="case__"]:hover {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0)) !important;
+}
+
+/* 确保弹幕容器与视频元素随扩展后的容器等比自适应，不裁剪、不拉伸 */
+body.live-next-body [class*="comment-"] [class*="danmu-"] {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.live-next-body #js-player-video video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}

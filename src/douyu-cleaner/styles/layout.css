@@ -1,0 +1,87 @@
+/* 页面级广告、活动横幅、皮肤、充值/礼物栏与顶部/底部推广清理 */
+
+/* 1. 直播间顶部活动横幅与播放器下方钻粉/活动墙（限定直播间页面，避免影响首页与分区页） */
+body.live-next-body #root > .wm-general,
+body.live-next-body #root > .bc-wrapper,
+body.live-next-body #bc387 {
+  display: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* 补偿被隐藏的 .wm-general 原有的 margin-top: 60px，避免播放器标题栏被顶部固定导航栏遮挡 */
+body.live-next-body [class*="playerWrap__"] {
+  margin-top: 60px !important;
+}
+
+/* 2. 移除房间主题背景皮肤图（保留暗色主题兼容性，不强设浅色背景） */
+body.live-next-body #bc3,
+body.live-next-body #bc3-bgblur,
+body.live-next-body [class*="playerBackground"],
+body.live-next-body [class*="player__"] [class*="title__"] {
+  background-image: none !important;
+}
+
+body.live-next-body [class*="sidebar__"] {
+  --asideTop-background-image: none !important;
+  --asideBottom-background-image: none !important;
+}
+
+/* 3. 顶部导航栏精简：保留 Logo、主导航、搜索、历史、关注、登录；隐藏任务/下载/开播/创作中心/鱼吧消息/活动悬浮 */
+#js-header .Header-taskentry-wrap,
+#js-header .Header-download-wrap,
+#js-header .Header-broadcast-wrap,
+#js-header .Header-createcenter-wrap,
+#js-header .Header-yubamessage-wrap,
+#js-header .SupremeRightHeader {
+  display: none !important;
+}
+
+/* 4. 直播间标题栏右侧活动角标（冲钻中、排名倒计时等） */
+[class*="player__"] [class*="title__"] [class*="activeContainer__"] {
+  display: none !important;
+}
+
+/* 5. 隐藏播放器底部任务/抽奖/礼物/充值工具栏，并让视频区扩展至控制栏上方（非全屏模式控制栏高度为 50px） */
+[class*="player__"] [class*="interactive__"],
+#js-player-toolbar {
+  display: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+body.live-next-body:not(.is-fullScreen):not(.is-fullScreenPage) [class*="player__"] [class*="stream__"] {
+  bottom: 50px !important;
+  height: auto !important;
+}
+
+/* 隐藏底部礼物栏后，清零全屏/网页全屏下为礼物栏预留的底部间距，让进度条与控制栏贴合屏幕底部 */
+body.live-next-body [class*="stage__"],
+body.live-next-body [class*="player__"] {
+  --stage-player-gap-bottom: 0px !important;
+}
+
+body.live-next-body [class*="stage__"] [class*="case__"] {
+  padding-bottom: 0 !important;
+}
+
+/* 6. 右侧边缘悬浮活动挂件、侧边快捷栏与客服入口 */
+#js-room-activity,
+#js-room-snapbar,
+[class*="snapbar__"],
+[class*="snapbarMenu__"],
+.liveNextActivityCommonPendant,
+[class*="ActivityRomanticAct"],
+.ActBase,
+#webmActKefuWeidget {
+  display: none !important;
+}
+
+/* 7. 全局挂载在 body 下的礼物大厅/冠名/随机特效/充值推广容器 */
+#liveActivityGiftHallEnter202308,
+#giftNamingEnter,
+#actRandomEffectGiftBanner,
+#TestGetAnchorEnter,
+.JS-PlayerEffectWrap {
+  display: none !important;
+}

@@ -1,0 +1,191 @@
+/* 斗鱼极简首页：仅保留居中搜索栏，屏蔽一切推荐流、背景视频、导航与广告 */
+
+html[data-dy-page="home"],
+html[data-dy-page="home"] body {
+  height: 100vh !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 隐藏除顶栏与全局 SVG 图标精灵外的所有顶层元素（#__SVG_SPRITE_NODE__ 为搜索图标所需） */
+html[data-dy-page="home"] body > :not(#js-header):not(#__SVG_SPRITE_NODE__):not(script):not(style) {
+  display: none !important;
+}
+
+/* 隐藏顶栏中除搜索框之外的所有元素 */
+html[data-dy-page="home"] #js-header .Header-left,
+html[data-dy-page="home"] #js-header .HeaderNav,
+html[data-dy-page="home"] #js-header .SupremeRightHeader,
+html[data-dy-page="home"] #js-header .Header-right > :not(.Header-search-wrap) {
+  display: none !important;
+}
+
+/* 将顶栏容器变为透明全屏居中弹性盒，并添加柔和背景微光 */
+html[data-dy-page="home"] #js-header {
+  position: static !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-dy-page="home"] #js-header .Header-wrap {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(ellipse 68% 48% at 50% 42%, rgba(255, 122, 24, 0.08), transparent 70%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 100 !important;
+}
+
+html[data-dy-page="home"] #js-header .Header,
+html[data-dy-page="home"] #js-header .Header-right {
+  width: auto !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* 彻底清除 .Search 原生矩形边框与右外边距，消除双层重叠边框与偏移 */
+html[data-dy-page="home"] #js-header .Header-search-wrap {
+  width: min(620px, 88vw) !important;
+  height: auto !important;
+  margin: -6vh 0 0 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+}
+
+html[data-dy-page="home"] #js-header .Search {
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  position: relative !important;
+}
+
+/* 单层毛玻璃居中胶囊搜索框 */
+html[data-dy-page="home"] #js-header .Search-Input {
+  width: 100% !important;
+  height: 56px !important;
+  padding: 0 8px 0 24px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input:focus-within {
+  border-color: rgba(255, 122, 24, 0.7) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(255, 122, 24, 0.16) !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input-input input {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.2px !important;
+  caret-color: #ff7a18 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input-input input::placeholder {
+  opacity: 0.55 !important;
+}
+
+/* 圆形橙色主题搜索按钮 */
+html[data-dy-page="home"] #js-header .Search-Input-submit {
+  flex: 0 0 auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: linear-gradient(135deg, #ff7a18 0%, #ff5500 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(255, 102, 0, 0.35) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input-submit:hover {
+  transform: scale(1.05) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 6px 18px rgba(255, 102, 0, 0.48) !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input-submit:active {
+  transform: scale(0.96) !important;
+}
+
+html[data-dy-page="home"] #js-header .Search-Input-submit svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: #ffffff !important;
+  fill: currentColor !important;
+}
+
+/* 搜索联想下拉若展开，对齐胶囊搜索框并圆角化 */
+html[data-dy-page="home"] #js-header .Search-suggest,
+html[data-dy-page="home"] #js-header .Search-drop {
+  top: calc(100% + 10px) !important;
+  width: 100% !important;
+  left: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}

@@ -1,0 +1,60 @@
+/* 播放器与侧边栏特效、跨房广播、互动投票与广告浮层清理 */
+
+/* 1. 播放器内广告、挂件、竞猜、互动投票、PK条、贴片 */
+#player_h5_adDom,
+#player_h5_gameTips,
+#js-player-pendant,
+#js-player-guessgame,
+#js-player-interactive-panel,
+#js-player-above-controller,
+[class*="case__"] [class*="pk__"],
+#js-layout-fixed-banner,
+#js-layout-fixed-buff,
+#js-layout-fixed-right {
+  display: none !important;
+}
+
+/* 2. 播放器内跨房宝箱广播、全屏礼物 SVGA/VAP 特效、赛事互动浮层与画中画广告 */
+[class*="broadcastDiv-"],
+[class*="customBc-"],
+[class*="ordinaryBcBox-"],
+#js-player-video-widgets .DanmuEffectDom,
+#js-player-video-widgets .EffectPlayerDom,
+#js-player-video-widgets .MatchSystemPlayerInteractive,
+#js-player-video-widgets .XinghaiAd,
+#PIPAdLayer-wrapper,
+.ConfigBroadcast {
+  display: none !important;
+}
+
+/* 3. 播放器内活动弹窗/投票浮层（保留 #js-player-video、#js-player-video-widgets 和 #js-player-controlbar） */
+#js-player-video-above .video-above,
+#js-player-dialog .player-dialog {
+  display: none !important;
+}
+
+/* 4. 侧边栏进场特效、SVGA/MP4/Spine 动画、礼物横幅与顶部飘屏 */
+#js-player-asideMain .SvgaConfigEffect,
+#js-player-asideMain .DiamondsFansSvgaPlayerDom,
+#js-player-asideMain .AsideEffectPlayerDom,
+#js-player-asideMain .layout-Player-effect,
+#js-player-asideMain .ChatEffect,
+#js-aside-gift-barrage-banner,
+.NewGiftBarrageBanner,
+.GiftEffect-box,
+.Barrage-topFloater,
+.BarrageBanner,
+.SignBarrage,
+.BarrageCmd,
+#js-spine-player,
+.spinePlayer,
+.mp4EffctPlayer,
+#js-svgaV1-player,
+.svgaV1EffctPlayer {
+  display: none !important;
+}
+
+/* 5. 动态拦截标记的弹窗/推广元素 */
+[data-dy-clean-hide="1"] {
+  display: none !important;
+}

@@ -1,0 +1,44 @@
+/* 番茄小说深色主题 · 整站反色路线（遵循 dark-theme-userscript 统一风格）
+   滤镜成对本，必须一起修改：
+     html.fq-dark : invert(1) hue-rotate(180deg) contrast(0.75)
+     媒体元素     : contrast(1.3333) hue-rotate(180deg) invert(1)
+   结果：页面底色 ≈ #202020、正文 ≈ #dfdfdf，比 v2 更柔和。
+   不依赖站点易变的类名，首页/书页/阅读页/作家专区均可生效。 */
+html.fq-dark {
+  background: #fff !important; /* 反色后为柔和深灰 #202020，避免透明区域露出系统白 */
+  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  color-scheme: dark;
+}
+
+/* 图片、视频、画布、背景图元素二次反色，恢复原色
+   contrast(1.3333) 是 contrast(0.75) 的逆运算，缺了它图片会整体发暗 */
+html.fq-dark img,
+html.fq-dark video,
+html.fq-dark canvas,
+html.fq-dark picture,
+html.fq-dark iframe,
+html.fq-dark embed,
+html.fq-dark object,
+html.fq-dark [style*="background-image"],
+html.fq-dark .book-cover,
+html.fq-dark .book-cover-img,
+html.fq-dark .muye-book-cover,
+html.fq-dark .arco-carousel-item,
+html.fq-dark .muye-bottom-choiceness-bg {
+  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+}
+
+/* 避免嵌套元素被重复反色（例如封面内的图片） */
+html.fq-dark [style*="background-image"] img,
+html.fq-dark [style*="background-image"] video,
+html.fq-dark .book-cover img,
+html.fq-dark .muye-book-cover img,
+html.fq-dark .arco-carousel-item img,
+html.fq-dark .arco-carousel-item [style*="background-image"] {
+  filter: none !important;
+}
+
+/* 滚动条 */
+html.fq-dark ::-webkit-scrollbar { background: #fff; }
+html.fq-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+html.fq-dark ::selection { background: #3b6fd4; color: #fff; }

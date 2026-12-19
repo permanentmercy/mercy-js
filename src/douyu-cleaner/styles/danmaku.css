@@ -1,0 +1,57 @@
+/* 视频弹幕精简：去除高阶置顶、贵族头像/框体/动态贴图与炫彩渐变，保留干净文字与 emoji */
+
+/* 1. 隐藏高阶置顶/付费滞留弹幕层 */
+[class*="comment-"] [class*="higherDiv-"],
+[class*="comment-"] [class*="retentionDanmuDiv-"],
+#comment-dzjy-container,
+#comment-higher-container {
+  display: none !important;
+}
+
+/* 2. 隐藏贵族弹幕的头像、爵位图标、前后缀贴图与动态背景贴图（保留表情类图片） */
+[class*="danmuItem-"] [class*="super-user-icon-"],
+[class*="danmuItem-"] [class*="super-noble-icon-"],
+[class*="danmuItem-"] [class*="afterpic-"],
+[class*="danmuItem-"] [class*="beforepic-"],
+[class*="danmuItem-"] > div[style*="background"],
+[class*="danmuItem-"] [class*="super-text-"] > img:not([class*="emot"]):not([class*="emoji"]) {
+  display: none !important;
+}
+
+/* 3. 扁平化贵族弹幕框体 */
+[class*="danmuItem-"][class*="noble-"],
+[class*="danmuItem-"] [class*="super-text-"] {
+  background: none !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 0 !important;
+  line-height: 1.3 !important;
+}
+
+/* 4. 统一干净的纯白文字样式与适度透明度，并确保 emoji 清晰显示 */
+[class*="danmuItem-"] {
+  opacity: 0.85 !important;
+}
+
+[class*="danmuItem-"],
+[class*="danmuItem-"] [class*="text-"],
+[class*="danmuItem-"] [class*="textWrap-"],
+[class*="danmuItem-"] [class*="super-text-"] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 20px !important;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85) !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+[class*="danmuItem-"] .emoji,
+[class*="danmuItem-"] img[class*="emot"],
+[class*="danmuItem-"] img[class*="emoji"] {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  -webkit-text-fill-color: initial !important;
+  text-shadow: none !important;
+}

@@ -1,0 +1,38 @@
+/* 阅读页排版优化：基于站点稳定类名 .muye-reader-*，只作用于阅读页。
+   站点原生字号规则为 .muye-reader-content-16/20/24/28/32 p（1rem = 10px），
+   这里统一抬高阅读舒适度，不改动首页/书页。 */
+html.fq-dark .muye-reader-box {
+  max-width: 820px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+html.fq-dark .muye-reader-content {
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+  padding-bottom: 96px !important;
+}
+
+html.fq-dark .muye-reader-content p {
+  font-size: 1.8rem !important;
+  line-height: 3.5rem !important;
+  text-indent: 3.6rem !important;
+  margin-bottom: 1.9rem !important;
+  letter-spacing: .02em !important;
+}
+
+html.fq-dark .muye-reader-title {
+  font-size: 2.2rem !important;
+  line-height: 3.2rem !important;
+  margin-bottom: 1rem !important;
+}
+
+html.fq-dark .muye-reader-subtitle {
+  margin-bottom: 3rem !important;
+  opacity: .8;
+}
+
+/* 底部工具栏降低存在感，阅读时不容易被吸走注意力 */
+html.fq-dark .reader-toolbar {
+  opacity: .82;
+}

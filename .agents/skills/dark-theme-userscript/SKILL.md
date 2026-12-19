@@ -1,0 +1,176 @@
+---
+name: dark-theme-userscript
+description: >-
+  Use when the user asks to create, fix, tune or unify a dark/night/black-theme Tampermonkey
+  userscript for any website (e.g. "番茄小说黑色主题太黑了", "做一个深色模式油猴脚本",
+  "统一暗色风格"). Provides the shared palette, three implementation routes, file/header
+  conventions, build templates and a verification checklist so every dark-theme script in this
+  workspace looks and behaves the same.
+---
+
+# Dark Theme Userscript
+
+统一本工作区所有「网页暗色 / 黑色主题」油猴脚本的**配色、目录、命名、构建与验证方式**。
+参考实现：`src/fanqie-dark/`、`scripts/build-fanqie-dark.mjs`、`dist/fanqie-dark.user.js`。
+
+## 0. 先选路线，再写 CSS
+
+| 路线 | 适用场景 | 做法 |
+| :--- | :--- | :--- |
+| **A. 整站反色** | 站点类名是哈希、页面多、要一次性全覆盖 | 用 `resources/dark-invert.css`，`filter` 配方见第 5 节 |
+| **B. 局部反色** | 只有阅读区/正文需要暗色，工具栏保持原样 | 把同一组 `filter` 施加到容器而非 `html`，容器外不受影响 |
+| **C. 语义配色** | 站点类名稳定或自带暗色模式（如知乎 `html[data-theme=dark]`、番茄 `muye-data-theme=dark`） | 不用 `filter`，强制站点暗色属性并覆盖语义变量，见 `references/dark-palette.md` |
+
+不要为了「更黑」去调 `brightness()` —— 对黑色无效。要抬升暗部必须用 `contrast()`。
+
+选路线前先抓一次线上 HTML/CSS，确认是否存在原生暗色属性与语义变量；有的话优先路线 C，
+因为图片、fixed 定位、输入框都不会被滤镜影响。参考实现：`src/zhihu-dark/`。
+
+**全面覆盖的关键**：很多站点（如知乎）SSR 只输出 `data-theme="light"`，真正的主题状态存在
+cookie / localStorage / React 状态里，CSS-in-JS（Emotion/styled-components）会按 JS 状态生成
+写死的背景色。只改 DOM 属性会导致部分组件仍是浅色。务必在 JS bundle 里搜主题状态键
+（知乎为 cookie `themeApp` / `themeModeApp`），在 `document-start` 同步写入，
+再用 DOM 属性做兜底；关闭时还原原值。参考：`src/zhihu-dark/main.js`。
+
+## 1. 统一配色（强制）
+
+页面底色 **#202020**、卡片 #2b2b2b、浮层 #333333、正文 #dfdfdf、次要文字 #b8b8b8、描边 #3a3a3a。
+**禁止把页面底色做成纯黑 #000**（用户反馈「太黑了」的根因）。完整色板与反色源值换算见
+`references/dark-palette.md`。
+
+## 2. 文件与命名约定
+
+```
+src/<site>-dark/
+  main.js              # 唯一逻辑入口，占位符 __STYLE_DARK__ / __PREFIX__
+  styles/dark.css      # 唯一 CSS；要拆分时 main.js 加 __STYLE_X__ 并改构建脚本
+scripts/build-<site>-dark.mjs   # 从 resources/build-dark-userscript.mjs 复制，只改顶部配置
+dist/<site>-dark.user.js        # 生成物，禁止手改
+public/<site>-dark/vN/plan.md, result.md
+```
+
+- 模块名小写连字符：`<site>-dark`（已有：`fanqie-dark`）。
+- 前缀 `<prefix>` 取站点短名：根类名 `<prefix>-dark`、样式 id `<prefix>-dark-style`、
+  存储键 `<prefix>_dark_enabled`（已有：`fq` / `fq-dark`）。
+- 每次改动都升 `@version`，构建后同步 `public/plan.md` 索引。
+
+## 3. UserScript Header 模板
+
+```js
+// ==UserScript==
+// @name         <站点中文名>深色主题 (<Site> Dark)
+// @namespace    https://<site>/
+// @version      <major>.<minor>.<patch>
+// @description  为<站点>网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
+// @author       Antigravity
+// @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js
+// @downloadURL   https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js
+// @match        https://<site>/*
+// @match        https://*.<site>/*
+// @run-at       document-start
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_registerMenuCommand
+// ==/UserScript==
+```
+
+## 4. main.js 约定
+
+从 `resources/main.template.js` 复制，不要另起写法：
+
+- `injectStyle()` 幂等，`document.head || document.documentElement` 兜底（document-start）。
+- `GM_*` 用 `typeof` 判断并 `try/catch`，不可用时回退 `localStorage`；无油猴环境也能降级运行。
+- `MutationObserver` 监听 `html.class`，兼容站点 SPA 重写类名。
+- 菜单命令固定文案：`切换深色主题 (开/关)`，状态持久化。
+
+## 5. 反色滤镜配方（成对修改，关键）
+
+```css
+html.<prefix>-dark {
+  background: #fff !important;                                     /* 反色后 ≈ #202020 */
+  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;  /* C = 0.75 */
+}
+html.<prefix>-dark img, video, canvas, picture, iframe,
+html.<prefix>-dark [style*="background-image"], .book-cover, ... {
+  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important; /* 1/C = 1.3333 */
+}
+html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
+  filter: none !important;                                       /* 防止嵌套二次反色 */
+}
+```
+
+原理：`contrast(c)` 的逆运算是 `contrast(1/c)`；`invert(1)` 与 `hue-rotate(180deg)` 自逆，
+在两端相邻处互相抵消。**调整柔和度时 `0.75` 与 `1.3333` 必须同时改**，否则图片会偏色/发灰。
+
+## 6. 验证清单
+
+1. `node scripts/build-<site>-dark.mjs` → `node --check dist/<site>-dark.user.js`（必须退出码 0）。
+2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #1a1a1a、正文落在 #e6e6e6。
+3. 在线验证（有 DevTools MCP 时）：截图前后对比；检查封面/图片颜色、滚动条、选中文字、
+   输入框、SPA 跳转后样式是否还在。没有浏览器连接时，在 `result.md` 如实注明未实测。
+4. 更新 `public/<site>-dark/vN/plan.md` + `result.md` 与 `public/plan.md` 版本索引。
+
+## 7. 踩坑清单
+
+- 纯黑刺眼 → 用 `contrast()` 抬升暗部；`brightness()` 对纯黑无效。
+- `filter` 加在 `html` 上会改变 `position: fixed` 的包含块，注意浮层/目录定位。
+- 媒体二次反色漏掉 `contrast` 逆运算 → 图片整体偏暗；嵌套媒体要 `filter: none`。
+- 与 Dark Reader 等扩展冲突时，优先让本脚本接管，避免双重反色。
+- 不要隐藏 SVG sprite 节点，图标会一起消失。
+- 站点重写 `<html class>` 会导致主题丢失，靠 `MutationObserver` 恢复。
+
+## 8. 免手动粘贴更新
+
+### 8a. 首选：GitHub 仓库 + raw 地址（重启后依然有效）
+
+发布仓库：`https://github.com/permanentmercy/mercy-js.git`（public，默认分支 `main`），
+脚本构建产物在 `dist/<module>.user.js`。`@updateURL` / `@downloadURL` 指向
+`https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js`。
+
+- 只在首次安装时需要把脚本粘贴（或打开 raw 链接）进油猴一次；之后油猴按更新间隔自动拉取。
+- Update interval 在油猴 Dashboard → 设置里改；测试版想立刻更新可点「Check for userscript updates」。
+- 油猴只在 **`@version` 变大** 时才接受更新 —— 每次改动构建前先递增版本号。
+- 发布：`node scripts/publish-userscripts.mjs`（构建全部脚本 → 校验 → git commit → push）。
+  首次需已配置 git 远端（SSH：`git@github.com:permanentmercy/mercy-js.git`）。
+- raw.githubusercontent.com 在国内可能需代理；`raw` 返回 `text/plain`，油猴不校验 MIME，无需 Pages。
+
+### 8b. 临时：油猴自带的「从硬盘跟踪更改」（仅本次会话有效）
+
+油猴 5.5.1 编辑器内置 `File → Track from disk`（中文「文件 → 从硬盘跟踪更改」）。
+源码 `extension.js` 用 `showOpenFilePicker` 选文件，然后用 `FileSystemObserver` 或
+`setInterval(..., 2000)` 检测 `lastModified`，变化即 `saveEm({from_external:true})` 自动保存到油猴。
+
+**限制**：`FileSystemFileHandle` 只保存在编辑器页面内存里，不写入 IndexedDB；关闭 Dashboard 页或
+重启浏览器后必须重新选文件。适合临时开发，不适合长期更新。
+
+启用条件：
+- Dashboard → Settings → Config mode = **Advanced（高级，值 100）**；值 <80 时该菜单项隐藏。
+- 增强编辑器已启用；脚本是普通本地脚本（不是 `@require` 外部脚本、不是系统脚本）。
+- 浏览器支持 File System Access API（Chrome / Edge 桌面版支持）。
+
+一次性操作：
+1. 把 `dist/<module>.user.js` 粘贴安装进油猴。
+2. 打开该脚本编辑器 → 文件 → 从硬盘跟踪更改 → 选择 `dist/<module>.user.js` → 确认覆盖。
+3. 编辑器变为只读跟踪状态；以后 `改 src` → `node scripts/build-<module>-dark.mjs` 覆盖 dist 文件，
+   油猴约 2 秒内自动保存，不需要服务器、不需要开机自启。
+
+在油猴编辑器里手改会退出跟踪/关闭自动更新 —— 一律改工作区源文件再构建。
+
+### 8c. 备选：本地 HTTP 更新源（无 GitHub 时）
+
+油猴 **忽略 `file://` 更新地址**（5.5.1 的 `determineMetaURL` 明确过滤 file 协议），
+所以必须给一个 http(s) 地址。工作区已备好：
+
+- `scripts/serve-userscripts.mjs`：零依赖静态服务，只监听 `127.0.0.1:8765`，只提供 `dist/*.user.js`，
+  响应带 `Cache-Control: no-store`。启动：`node scripts/serve-userscripts.mjs`。
+- 构建头部的 `@updateURL` / `@downloadURL` 指向该地址；**只在第一次安装时需要粘贴一次**。
+- 之后流程：`改 src` → `node scripts/build-<module>-dark.mjs`（递增 `@version`）→ 油猴自动拉取。
+  在油猴 Dashboard → 设置 → 更新间隔设为最短；也可点「Check for userscript updates」立即拉取。
+- 想开机自启，把 `scripts/start-userscript-server.cmd` 放进启动目录，或用计划任务运行它。
+
+**不要直接改扩展存储**：Chrome 下油猴数据位于
+`%LOCALAPPDATA%\Google\Chrome\User Data\Default\Local Extension Settings\dhdgffkkebhmkfjojejmpbldmpobfkfo`
+（LevelDB 二进制，脚本在 `000003.log`）。浏览器运行中改会丢数据、被内存缓存写回，且违反扩展沙箱。
+
+若在油猴编辑器里手动改过脚本，自动更新会被禁用（Tampermonkey: "Modifying a script will disable
+automatic script updates"）—— 一律改工作区源文件再构建。

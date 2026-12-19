@@ -1,0 +1,43 @@
+/* 知乎深色主题 · 语义配色路线（路线 C）
+   知乎原生支持 <html data-theme="dark">，由 main.js 强制开启；
+   这里只把站点自带的蓝灰暗色调覆盖为工作区统一的中性深灰色板。
+   不使用 filter，因此图片、头像、fixed 定位、输入框都保持正常。 */
+html.zh-dark[data-theme="dark"] {
+  color-scheme: dark;
+  background: #202020;
+
+  /* 页面与卡片 */
+  --MapUIFrame99A: #202020;
+  --MapUIFrame10A: #2b2b2b;
+  --MapUIFrame10C: #1b1b1b;
+  --MapUIFrame09A: #2b2b2b;
+  --MapUIFrame09B: #262626;
+  --MapUIFrame09C: #323232;
+
+  /* 描边 */
+  --MapUIFrame08A: #3a3a3a;
+  --MapUIFrame08B: #333333;
+  --MapUIFrame07A: #6f6f6f;
+  --MapUIFrame03C: #7a7a7a;
+
+  /* 文字层级 */
+  --MapText02A: #dfdfdf;
+  --MapText03A: #b8b8b8;
+  --MapText04A: #a8a8a8;
+  --MapText05A: #989898;
+  --MapText06A: #8f8f8f;
+  --MapText07A: #6f6f6f;
+}
+
+/* 顶栏是 Emotion CSS-in-JS 写死的 background-color:#ffffff（类名哈希且会变），
+   不读 --Map* 变量，所以必须单独用稳定标签选择器覆盖。 */
+html.zh-dark[data-theme="dark"] header.AppHeader,
+html.zh-dark[data-theme="dark"] .AppHeader {
+  background-color: #202020 !important;
+  color: #dfdfdf !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
+}
+
+html.zh-dark ::selection { background: #3b6fd4; color: #fff; }
+html.zh-dark ::-webkit-scrollbar { background: #202020; }
+html.zh-dark ::-webkit-scrollbar-thumb { background: #4a4a4a; border-radius: 6px; }

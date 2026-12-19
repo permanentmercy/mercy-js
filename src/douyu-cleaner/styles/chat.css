@@ -1,0 +1,97 @@
+/* 右侧聊天栏精简：去除榜单、等级牌、粉丝牌、VIP背景、送礼/入场系统消息与氪金按钮；保留聊天正文、emoji 与表情面板 */
+
+/* 1. 隐藏顶部贵宾/在线/钻粉榜单与悬浮广告，让聊天区纵向撑满 */
+#js-player-asideMain .layout-Player-rank,
+#js-player-asideMain .layout-Player-rankAll,
+#js-player-asideTopSuspension {
+  display: none !important;
+  height: 0 !important;
+}
+
+#js-player-asideMain .layout-Player-asideMainTop {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#js-player-asideMain .layout-Player-barrageStage {
+  flex: 1 1 0% !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* 2. 隐藏非普通聊天消息（系统提示、入场欢迎、礼物消息、贵族播报、红包、底部悬浮入场条与动态标记项） */
+#js-barrage-extend-container,
+#js-barrage-extendList,
+#js-barrage-list .Barrage-listItem:has(.Barrage-message),
+#js-barrage-list .Barrage-listItem:has(.Barrage-userEnter),
+#js-barrage-list .Barrage-listItem:has([class*="Barrage-notice--gift"]),
+#js-barrage-list .Barrage-listItem:has([class*="Barrage-notice--noble"]),
+#js-barrage-list .Barrage-listItem:has([class*="Barrage-notice--redEnvelope"]),
+#js-barrage-list .Barrage-listItem[data-dy-clean-hide="1"] {
+  display: none !important;
+}
+
+/* 3. 去除聊天消息中的用户等级、粉丝牌、战队牌、至尊图标、座驾等徽章（不触碰 .Barrage-content 内任何元素） */
+#js-barrage-list .Barrage-listItem .UserLevel,
+#js-barrage-list .Barrage-listItem .js-user-level,
+#js-barrage-list .Barrage-listItem .FansMedalWrap,
+#js-barrage-list .Barrage-listItem dy-fan-medal,
+#js-barrage-list .Barrage-listItem .TeamFansWrapper,
+#js-barrage-list .Barrage-listItem .SupremeRightIconJSX,
+#js-barrage-list .Barrage-listItem .js-supreme-icon,
+#js-barrage-list .Barrage-listItem .Motor,
+#js-barrage-list .Barrage-listItem .Baby,
+#js-barrage-list .Barrage-listItem .Barrage-icon,
+#js-barrage-list .Barrage-listItem .Barrage-noble,
+#js-barrage-list .Barrage-listItem .RoomLevel,
+#js-barrage-list .Barrage-listItem .Medal,
+#js-barrage-list .Barrage-listItem .ChatAchievement,
+#js-barrage-list .Barrage-listItem .ChatAchievement-image,
+#js-barrage-list .Barrage-listItem .Barrage-notice--normalBarrage > div > picture,
+#js-barrage-list .Barrage-listItem [class*="Barrage-roomVip"] > div > picture {
+  display: none !important;
+}
+
+/* 4. 去除 VIP 消息底色与付费炫彩渐变文字，保持深/浅色模式自适应 */
+#js-barrage-list [class*="Barrage-roomVip"] {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+#js-barrage-list .Barrage-content.is-gradient,
+#js-barrage-list .Barrage-content[class*="Barrage-content--color"] {
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: inherit !important;
+  color: inherit !important;
+}
+
+/* 5. 显式确保聊天正文里的 emoji 与表情图片可见且对齐 */
+#js-barrage-list .Barrage-content .emoji,
+#js-barrage-list .Barrage-content img {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+/* 6. 聊天栏底部工具与输入区精简：保留 .ChatEmotion(表情)、.BarrageFilter(屏蔽)、.ShieldTool-content(盾牌)、.ChatSend(输入框) */
+.ChatToolBar .Horn4Category,
+.ChatToolBar .ChatNobleBarrage,
+.ChatToolBar .ChatFansBarrage,
+.ChatToolBar .PopularBarrage,
+.ChatToolBar .BarrageWord,
+.ChatToolBar .ChatBarrageCollect,
+.ChatToolBar .EnergyBarrageIcon,
+.ChatSpeak .FansMedalPanel-container {
+  display: none !important;
+}
+
+.ChatToolBar .ChatEmotion,
+.ChatToolBar .BarrageFilter,
+.ChatToolBar .ShieldTool-content,
+.ChatSpeak .ChatSend {
+  display: flex !important;
+}
