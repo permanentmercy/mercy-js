@@ -14,9 +14,10 @@
 
 1. 浏览器安装 Tampermonkey 扩展。
 2. 首次：打开上表 raw 链接（或在油猴 Dashboard → 实用工具 → 从 URL 安装），确认安装。
-3. 之后脚本头部带有 `@updateURL` / `@downloadURL`，油猴会按「设置 → 更新间隔」自动拉取新版本，
+3. 之后脚本头部带有 `@updateURL` / `@downloadURL`，油猴会按自己的周期自动拉取新版本，
    **重启电脑后依然有效，不需要任何本地服务**。
-4. 想立刻检查更新：油猴 Dashboard → 已安装脚本 → 点「检查更新」，或等自动检查。
+4. 注意：Tampermonkey 的脚本更新检查不是实时的。5.5.1 版本「设置 → 更新间隔」可选
+   6 小时 / 12 小时 / 每天（默认）/ 每周。想立刻生效：油猴 Dashboard → 已安装脚本 → 点「检查更新」。
 
 > 国内网络直连 `raw.githubusercontent.com` 可能不稳定；可在浏览器代理规则里放行该域名，或改用本地 HTTP 更新源。
 
@@ -29,13 +30,24 @@ node scripts/build-zhihu-dark.mjs
 
 # 构建 + 语法校验 + commit + push 一键发布（先在 build 脚本里递增 @version）
 node scripts/publish-userscripts.mjs
+
+# 开发：监听 src/，保存即自动重建 dist/（配合油猴「从硬盘跟踪更改」约 2 秒同步到浏览器）
+node scripts/watch-userscripts.mjs
 ```
 
 - `src/<module>/main.js`：逻辑入口；`styles/*.css`：样式。
 - `scripts/build-<module>.mjs`：把源码内联成单文件 `dist/<module>.user.js`，头部写 `@version` / `@updateURL`。
 - `dist/` 是生成物，请勿手改。
-- `public/`：各模块版本的规划与验证记录。
+- `public/`：各模块版本的规划与验证记录（已在 `.gitignore` 中忽略，仅本地保留，不推送 GitHub）。
 - `.agents/skills/dark-theme-userscript/`：深色主题脚本制作规范（色板、反色配方、语义配色路线、更新方式）。
+
+### 开发时的快速迭代
+
+- 油猴自动更新检查最快 6 小时一次（默认每天），**与更新地址是 GitHub 还是本地无关**。
+- 真正接近实时的是油猴编辑器的「文件 → 从硬盘跟踪更改」：每 2 秒轮询一次 dist 文件，变动即保存。
+  它只保留在编辑器页面内存中，重启浏览器或关闭 Dashboard 后需重新选择一次文件。
+- 推荐开发循环：终端跑 `node scripts/watch-userscripts.mjs` → 保存 `src/` 自动重建 dist →
+  油猴约 2 秒内自动写入 → 刷新页面即可看到效果。发布时再跑 `node scripts/publish-userscripts.mjs`。
 
 ## 深色主题规范速览
 

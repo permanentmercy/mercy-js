@@ -121,20 +121,22 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 
 ## 8. 免手动粘贴更新
 
-### 8a. 首选：GitHub 仓库 + raw 地址（重启后依然有效）
+### 8a. 发布渠道：GitHub 仓库 + raw 地址（重启后依然有效）
 
 发布仓库：`https://github.com/permanentmercy/mercy-js.git`（public，默认分支 `main`），
 脚本构建产物在 `dist/<module>.user.js`。`@updateURL` / `@downloadURL` 指向
 `https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js`。
 
 - 只在首次安装时需要把脚本粘贴（或打开 raw 链接）进油猴一次；之后油猴按更新间隔自动拉取。
-- Update interval 在油猴 Dashboard → 设置里改；测试版想立刻更新可点「Check for userscript updates」。
+- **不是实时**：油猴 5.5.1 的脚本更新检查只有 6 小时 / 12 小时 / 每天（默认）/ 每周 / 从不，
+  最快也是 6 小时；想立刻生效只能手动点「检查用户脚本更新」。换成本地 server 也一样受此限制。
 - 油猴只在 **`@version` 变大** 时才接受更新 —— 每次改动构建前先递增版本号。
 - 发布：`node scripts/publish-userscripts.mjs`（构建全部脚本 → 校验 → git commit → push）。
   首次需已配置 git 远端（SSH：`git@github.com:permanentmercy/mercy-js.git`）。
 - raw.githubusercontent.com 在国内可能需代理；`raw` 返回 `text/plain`，油猴不校验 MIME，无需 Pages。
+- `public/`（规划/结果文档）只保留在本地，已在 `.gitignore` 中忽略，不推送到 GitHub。
 
-### 8b. 临时：油猴自带的「从硬盘跟踪更改」（仅本次会话有效）
+### 8b. 开发实时通道：油猴自带的「从硬盘跟踪更改」（仅本次会话有效）
 
 油猴 5.5.1 编辑器内置 `File → Track from disk`（中文「文件 → 从硬盘跟踪更改」）。
 源码 `extension.js` 用 `showOpenFilePicker` 选文件，然后用 `FileSystemObserver` 或
@@ -151,8 +153,8 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 一次性操作：
 1. 把 `dist/<module>.user.js` 粘贴安装进油猴。
 2. 打开该脚本编辑器 → 文件 → 从硬盘跟踪更改 → 选择 `dist/<module>.user.js` → 确认覆盖。
-3. 编辑器变为只读跟踪状态；以后 `改 src` → `node scripts/build-<module>-dark.mjs` 覆盖 dist 文件，
-   油猴约 2 秒内自动保存，不需要服务器、不需要开机自启。
+3. 编辑器变为只读跟踪状态；终端开 `node scripts/watch-userscripts.mjs`（监听 src/ 自动重建 dist），
+   保存源码 → dist 更新 → 油猴约 2 秒内自动保存 → 刷新页面生效。这是最快的开发循环。
 
 在油猴编辑器里手改会退出跟踪/关闭自动更新 —— 一律改工作区源文件再构建。
 
@@ -162,9 +164,11 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 所以必须给一个 http(s) 地址。工作区已备好：
 
 - `scripts/serve-userscripts.mjs`：零依赖静态服务，只监听 `127.0.0.1:8765`，只提供 `dist/*.user.js`，
-  响应带 `Cache-Control: no-store`。启动：`node scripts/serve-userscripts.mjs`。
+  响应带 `Cache-Control: no-store`。**它只保证「文件一改就能立刻拿到最新内容」，不会主动推送给油猴**；
+   油猴还是按自己的 6 小时起的周期来拉，所以不是实时同步。启动：`node scripts/serve-userscripts.mjs`。
 - 构建头部的 `@updateURL` / `@downloadURL` 指向该地址；**只在第一次安装时需要粘贴一次**。
-- 之后流程：`改 src` → `node scripts/build-<module>-dark.mjs`（递增 `@version`）→ 油猴自动拉取。
+- 之后流程：`改 src` → `node scripts/build-<module>-dark.mjs`（递增 `@version`）→ 油猴按周期拉取，
+  或手动点油猴图标 →「检查用户脚本更新」立刻拉取。
   在油猴 Dashboard → 设置 → 更新间隔设为最短；也可点「Check for userscript updates」立即拉取。
 - 想开机自启，把 `scripts/start-userscript-server.cmd` 放进启动目录，或用计划任务运行它。
 
