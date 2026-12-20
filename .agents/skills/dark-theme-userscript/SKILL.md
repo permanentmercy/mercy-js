@@ -105,19 +105,46 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 ## 6. 验证清单
 
 1. `node scripts/build-<site>-dark.mjs` → `node --check dist/<site>-dark.user.js`（必须退出码 0）。
-2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #1a1a1a、正文落在 #e6e6e6。
+2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #202020、正文落在 #dfdfdf。
 3. 在线验证（有 DevTools MCP 时）：截图前后对比；检查封面/图片颜色、滚动条、选中文字、
    输入框、SPA 跳转后样式是否还在。没有浏览器连接时，在 `result.md` 如实注明未实测。
 4. 更新 `public/<site>-dark/vN/plan.md` + `result.md` 与 `public/plan.md` 版本索引。
 
 ## 7. 踩坑清单
 
-- 纯黑刺眼 → 用 `contrast()` 抬升暗部；`brightness()` 对纯黑无效。
-- `filter` 加在 `html` 上会改变 `position: fixed` 的包含块，注意浮层/目录定位。
-- 媒体二次反色漏掉 `contrast` 逆运算 → 图片整体偏暗；嵌套媒体要 `filter: none`。
-- 与 Dark Reader 等扩展冲突时，优先让本脚本接管，避免双重反色。
-- 不要隐藏 SVG sprite 节点，图标会一起消失。
-- 站点重写 `<html class>` 会导致主题丢失，靠 `MutationObserver` 恢复。
+下面只列要点，完整案例与排查命令见 [references/pitfalls.md](./references/pitfalls.md)。
+
+**反色路线**
+- 纯黑刺眼要用 `contrast()` 抬升暗部；`brightness()` 对纯黑无效。
+- `contrast(c)` 逆运算是 `contrast(1/c)`，两者必须成对改（`0.75 ↔ 1.3333`），否则图片发灰偏暗。
+- CSS filter 在 0/255 截断，极暗/极亮像素最多压缩约 15 级（可接受）。
+- 嵌套媒体要 `filter: none`，否则重复反色；`filter` 加在 `html` 上会改变 `position: fixed` 的包含块。
+- 与 Dark Reader 冲突时让本脚本接管；不要隐藏 SVG sprite 节点。
+
+**哈希类名 / CSS-in-JS**
+- 静态选择器抓不到写死在样式表里的浅色：运行时扫 `getComputedStyle().backgroundImage` 含 `url(` 的节点打标，
+  或把近白背景/近黑文字内联归一化；只处理新增节点，别每次全量重扫。
+- 数组形式的新增节点要先展开再传给扫描函数（曾因此漏掉所有动态节点）。
+- 关闭脚本时清除内联样式并恢复原值。
+
+**原生暗色站点**
+- SSR 常只输出 `light`，真正状态在 cookie / localStorage / JS 状态里；只改 DOM 属性会导致部分组件仍是浅色。
+- 必须同步写 cookie + 主题属性 + 替换主题 CSS 链接；关闭时还原原值。
+- 原生暗色也可能有写死的浅色组件（B 站直播），仍需运行时归一化兜底。
+- 覆盖语义变量前先下载线上 CSS 断言变量名真实存在；明暗两态都是白色的变量（如知乎 `--MapText99B`）不要改。
+
+**发布与更新**
+- 油猴忽略 `file://` 更新地址，必须 http(s)；`@version` 不递增就不接受更新。
+- Tampermonkey 脚本更新检查最快 6 小时（默认每天），本地 server 也不实时；
+  只有「从硬盘跟踪更改」是约 2 秒轮询，但句柄只在内存，重启/关闭 Dashboard 后要重选。
+- 手动改过编辑器脚本会禁用自动更新。
+- GitHub raw CDN 有 `max-age=300` 缓存，刚推送后可能拿到旧版本；用 API `git/blobs/<sha>` 校验仓库真实内容。
+
+**git / 发布链**
+- `git filter-branch` 前必须 clean working tree；完成后会 hard reset 工作区，
+  被移除的目录可能被删，要用 `git fetch <旧SHA>` + `git restore --source=FETCH_HEAD` 找回本地文件。
+- 清理 backup refs（`.git/refs/original`）、reflog expire、gc 才能真正从历史移除。
+- 重写历史后 `push --force-with-lease` 会因 stale info 失败，改用 `--force-with-lease=refs/heads/main:<远端SHA>`。
 
 ## 8. 免手动粘贴更新
 
