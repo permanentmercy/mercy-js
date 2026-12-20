@@ -1,0 +1,31 @@
+/* wb 深色主题 · 整站反色路线（skill 路线 A）
+   滤镜成对：contrast(0.75) ↔ contrast(1.3333)，改动必须同时改。
+   页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+html.wb-dark {
+  background: #fff !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  color-scheme: dark;
+}
+html.wb-dark body,
+html.wb-dark #root {
+  background-color: #fff !important;
+}
+html.wb-dark img,
+html.wb-dark video,
+html.wb-dark canvas,
+html.wb-dark picture,
+html.wb-dark iframe,
+html.wb-dark [style*="background-image"],
+html.wb-dark .wb-bgimg {
+  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+}
+html.wb-dark [style*="background-image"] img,
+html.wb-dark [style*="background-image"] video,
+html.wb-dark .wb-bgimg img,
+html.wb-dark .wb-bgimg video,
+html.wb-dark .wb-bgimg .wb-bgimg {
+  filter: none !important;
+}
+html.wb-dark ::-webkit-scrollbar { background: #fff; }
+html.wb-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+html.wb-dark ::selection { background: #3b6fd4; color: #fff; }

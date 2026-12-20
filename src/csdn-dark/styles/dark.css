@@ -1,0 +1,31 @@
+/* cs 深色主题 · 整站反色路线（skill 路线 A）
+   滤镜成对：contrast(0.75) ↔ contrast(1.3333)，改动必须同时改。
+   页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+html.cs-dark {
+  background: #fff !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  color-scheme: dark;
+}
+html.cs-dark body,
+html.cs-dark #root {
+  background-color: #fff !important;
+}
+html.cs-dark img,
+html.cs-dark video,
+html.cs-dark canvas,
+html.cs-dark picture,
+html.cs-dark iframe,
+html.cs-dark [style*="background-image"],
+html.cs-dark .cs-bgimg {
+  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+}
+html.cs-dark [style*="background-image"] img,
+html.cs-dark [style*="background-image"] video,
+html.cs-dark .cs-bgimg img,
+html.cs-dark .cs-bgimg video,
+html.cs-dark .cs-bgimg .cs-bgimg {
+  filter: none !important;
+}
+html.cs-dark ::-webkit-scrollbar { background: #fff; }
+html.cs-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+html.cs-dark ::selection { background: #3b6fd4; color: #fff; }

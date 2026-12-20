@@ -1,0 +1,107 @@
+// ==UserScript==
+// @name         微博深色主题 (Weibo Dark)
+// @namespace    https://weibo.com/
+// @version      1.0.0
+// @description  为微博网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/头像保持原色，可通过油猴菜单一键开关。
+// @author       Antigravity
+// @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/weibo-dark.user.js
+// @downloadURL   https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/weibo-dark.user.js
+// @match        https://weibo.com/*
+// @match        https://*.weibo.com/*
+// @run-at       document-start
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_registerMenuCommand
+// ==/UserScript==
+
+(function () {
+  'use strict';
+const STYLE_DARK = "/* wb 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对：contrast(0.75) ↔ contrast(1.3333)，改动必须同时改。\n   页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */\nhtml.wb-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;\n  color-scheme: dark;\n}\nhtml.wb-dark body,\nhtml.wb-dark #root {\n  background-color: #fff !important;\n}\nhtml.wb-dark img,\nhtml.wb-dark video,\nhtml.wb-dark canvas,\nhtml.wb-dark picture,\nhtml.wb-dark iframe,\nhtml.wb-dark [style*=\"background-image\"],\nhtml.wb-dark .wb-bgimg {\n  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;\n}\nhtml.wb-dark [style*=\"background-image\"] img,\nhtml.wb-dark [style*=\"background-image\"] video,\nhtml.wb-dark .wb-bgimg img,\nhtml.wb-dark .wb-bgimg video,\nhtml.wb-dark .wb-bgimg .wb-bgimg {\n  filter: none !important;\n}\nhtml.wb-dark ::-webkit-scrollbar { background: #fff; }\nhtml.wb-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.wb-dark ::selection { background: #3b6fd4; color: #fff; }\n";
+const PREFIX = 'wb';
+const KEY = PREFIX + '_dark_enabled';
+const CLS = PREFIX + '-dark';
+const STYLE_ID = PREFIX + '-dark-style';
+const BG_CLASS = PREFIX + '-bgimg';
+
+function getStored(key, fallback) {
+  if (typeof GM_getValue === 'function') {
+    try { return GM_getValue(key, fallback); } catch (_) {}
+  }
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (_) { return fallback; }
+}
+function setStored(key, value) {
+  if (typeof GM_setValue === 'function') {
+    try { GM_setValue(key, value); return; } catch (_) {}
+  }
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+}
+function injectStyle() {
+  if (document.getElementById(STYLE_ID)) return;
+  const el = document.createElement('style');
+  el.id = STYLE_ID;
+  el.textContent = STYLE_DARK;
+  (document.head || document.documentElement).appendChild(el);
+}
+
+// 哈希类名站点的背景图写在样式表里，运行时扫描并打标做二次反色。
+let bgTimer = null;
+function markBackgroundImages(target) {
+  const roots = Array.isArray(target) ? target : [target || document.body || document.documentElement];
+  try {
+    for (const root of roots) {
+      if (!root || !root.querySelectorAll) continue;
+      const all = [];
+      if (root.nodeType === 1) all.push(root);
+      all.push(...root.querySelectorAll('*'));
+      for (const el of all) {
+        if (el.classList.contains(BG_CLASS)) continue;
+        let bg;
+        try { bg = getComputedStyle(el).backgroundImage; } catch (_) { continue; }
+        if (bg && bg !== 'none' && bg.indexOf('url(') !== -1) el.classList.add(BG_CLASS);
+      }
+    }
+  } catch (_) {}
+}
+function scheduleBackgroundScan(target) {
+  clearTimeout(bgTimer);
+  bgTimer = setTimeout(() => markBackgroundImages(target), 200);
+}
+
+function apply(enabled) {
+  injectStyle();
+  document.documentElement.classList.toggle(CLS, enabled);
+  if (enabled) scheduleBackgroundScan();
+}
+
+let enabled = getStored(KEY, true);
+apply(enabled);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { if (enabled) scheduleBackgroundScan(); });
+} else {
+  scheduleBackgroundScan();
+}
+new MutationObserver((records) => {
+  if (enabled && !document.documentElement.classList.contains(CLS)) apply(true);
+  if (!document.getElementById(STYLE_ID)) injectStyle();
+  if (enabled) {
+    const added = [];
+    for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) added.push(n);
+    if (added.length) scheduleBackgroundScan(added);
+  }
+}).observe(document.documentElement, {
+  attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true,
+});
+try {
+  if (typeof GM_registerMenuCommand === 'function') {
+    GM_registerMenuCommand('切换深色主题 (开/关)', () => {
+      enabled = !enabled;
+      setStored(KEY, enabled);
+      apply(enabled);
+    });
+  }
+} catch (_) {}
+
+})();

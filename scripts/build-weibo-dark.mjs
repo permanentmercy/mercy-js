@@ -1,0 +1,41 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const MODULE = 'weibo-dark';
+const PREFIX = 'wb';
+const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist';
+const HEADER = `// ==UserScript==
+// @name         微博深色主题 (Weibo Dark)
+// @namespace    https://weibo.com/
+// @version      1.0.0
+// @description  为微博网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/头像保持原色，可通过油猴菜单一键开关。
+// @author       Antigravity
+// @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
+// @downloadURL   ${GITHUB_RAW}/${MODULE}.user.js
+// @match        https://weibo.com/*
+// @match        https://*.weibo.com/*
+// @run-at       document-start
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_registerMenuCommand
+// ==/UserScript==
+`;
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(SCRIPT_DIR, '..');
+const SRC_DIR = path.join(ROOT, 'src', MODULE);
+const DIST_FILE = path.join(ROOT, 'dist', MODULE + '.user.js');
+
+const [mainJs, cssRaw] = await Promise.all([
+  fs.readFile(path.join(SRC_DIR, 'main.js'), 'utf8'),
+  fs.readFile(path.join(SRC_DIR, 'styles/dark.css'), 'utf8'),
+]);
+const css = cssRaw.replace(/__CLS__/g, PREFIX + '-dark');
+const body = mainJs
+  .replace('__STYLE_DARK__', () => JSON.stringify(css))
+  .replace('__PREFIX__', () => JSON.stringify(PREFIX));
+const out = [HEADER, '(function () {', "  'use strict';", body, '})();', ''].join('\n');
+await fs.mkdir(path.dirname(DIST_FILE), { recursive: true });
+await fs.writeFile(DIST_FILE, out, 'utf8');
+console.log(`Built dist/${MODULE}.user.js successfully.`);

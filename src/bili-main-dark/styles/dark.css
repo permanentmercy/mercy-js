@@ -1,0 +1,31 @@
+/* biliweb 深色主题 · 整站反色路线（skill 路线 A）
+   滤镜成对：contrast(0.75) ↔ contrast(1.3333)，改动必须同时改。
+   页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+html.biliweb-dark {
+  background: #fff !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  color-scheme: dark;
+}
+html.biliweb-dark body,
+html.biliweb-dark #root {
+  background-color: #fff !important;
+}
+html.biliweb-dark img,
+html.biliweb-dark video,
+html.biliweb-dark canvas,
+html.biliweb-dark picture,
+html.biliweb-dark iframe,
+html.biliweb-dark [style*="background-image"],
+html.biliweb-dark .biliweb-bgimg {
+  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+}
+html.biliweb-dark [style*="background-image"] img,
+html.biliweb-dark [style*="background-image"] video,
+html.biliweb-dark .biliweb-bgimg img,
+html.biliweb-dark .biliweb-bgimg video,
+html.biliweb-dark .biliweb-bgimg .biliweb-bgimg {
+  filter: none !important;
+}
+html.biliweb-dark ::-webkit-scrollbar { background: #fff; }
+html.biliweb-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+html.biliweb-dark ::selection { background: #3b6fd4; color: #fff; }

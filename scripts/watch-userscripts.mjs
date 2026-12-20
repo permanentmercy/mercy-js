@@ -13,6 +13,12 @@ const TARGETS = [
   { name: 'fanyi-dark', src: 'src/fanyi-dark', build: 'scripts/build-fanyi-dark.mjs' },
   { name: 'bili-dark', src: 'src/bili-dark', build: 'scripts/build-bili-dark.mjs' },
   { name: 'douyu-cleaner', src: 'src/douyu-cleaner', build: 'scripts/build-douyu-cleaner.mjs' },
+  { name: 'bili-main-dark', src: 'src/bili-main-dark', build: 'scripts/build-bili-main-dark.mjs' },
+  { name: 'weibo-dark', src: 'src/weibo-dark', build: 'scripts/build-weibo-dark.mjs' },
+  { name: 'tieba-dark', src: 'src/tieba-dark', build: 'scripts/build-tieba-dark.mjs' },
+  { name: 'csdn-dark', src: 'src/csdn-dark', build: 'scripts/build-csdn-dark.mjs' },
+  { name: 'douyin-dark', src: 'src/douyin-dark', build: 'scripts/build-douyin-dark.mjs' },
+  { name: 'juejin-dark', src: 'src/juejin-dark', build: 'scripts/build-juejin-dark.mjs' },
 ];
 
 function stamp() { return new Date().toTimeString().slice(0, 8); }

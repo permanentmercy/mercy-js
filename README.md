@@ -11,6 +11,12 @@
 | 百度翻译深色主题 (`fanyi-dark`) | 1.0.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanyi-dark.user.js |
 | 哔哩哔哩直播深色主题 (`bili-dark`) | 1.1.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-dark.user.js |
 | 斗鱼直播极致净化 (`douyu-cleaner`) | 1.2.3 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyu-cleaner.user.js |
+| 哔哩哔哩主站深色主题 (`bili-main-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-main-dark.user.js |
+| 微博深色主题 (`weibo-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/weibo-dark.user.js |
+| 百度贴吧深色主题 (`tieba-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/tieba-dark.user.js |
+| CSDN深色主题 (`csdn-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/csdn-dark.user.js |
+| 抖音深色主题 (`douyin-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-dark.user.js |
+| 掘金深色主题 (`juejin-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/juejin-dark.user.js |
 
 ## 安装与自动更新
 
@@ -61,4 +67,6 @@ node scripts/watch-userscripts.mjs
 - `fanyi-dark`：整站反色 + 运行时扫描带 `background-image` 的节点做二次反色，适配哈希类名。
 - `bili-dark`：直播页原生 `lab-style=dark` + cookie `theme_style=dark` + 替换 `__css-map__` 为 dark.css；
   覆盖 38 个语义/原始色板变量，并运行时把写死的近白背景/近黑文字归一化为深色。
+- `bili-main-dark` / `weibo-dark` / `tieba-dark` / `csdn-dark` / `douyin-dark`：整站反色 + 运行时背景图扫描（路线 A）。
+- `juejin-dark`：原生 `body[data-theme=dark]` + localStorage `juejin_2608_theme`，覆盖 `--juejin-*` 语义变量（路线 C）。
 - 每次发布都要递增 `@version`，油猴才会接受更新。
