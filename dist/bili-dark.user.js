@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        哔哩哔哩直播深色主题 (Bilibili Live Dark)
 // @namespace    https://live.bilibili.com/
-// @version      1.1.0
+// @version      1.1.1
 // @description  为哔哩哔哩直播页启用原生深色模式并统一为柔和深灰配色，弹幕/礼物/播放器保持正常，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-dark.user.js
@@ -86,9 +86,15 @@ function forceDarkCss() {
 // 直播页有少量组件把浅色写死在样式里（导航栏、弹幕菜单、礼物卡片等），
 // 不读主题变量。运行时把近白背景/近黑文字改成统一深色，覆盖这些漏网区域。
 const normalized = new Set();
-function normalizeNode(rootEl) {
-  if (!rootEl || !rootEl.querySelectorAll) return;
-  const nodes = [rootEl, ...rootEl.querySelectorAll('*')];
+function normalizeNode(target) {
+  if (!target) return;
+  const roots = Array.isArray(target) ? target : [target];
+  const nodes = [];
+  for (const rootEl of roots) {
+    if (!rootEl || !rootEl.querySelectorAll) continue;
+    if (rootEl.nodeType === 1) nodes.push(rootEl);
+    nodes.push(...rootEl.querySelectorAll('*'));
+  }
   for (const el of nodes) {
     if (normalized.has(el)) continue;
     if (el.tagName === 'VIDEO' || el.tagName === 'CANVAS' || el.tagName === 'IMG') continue;

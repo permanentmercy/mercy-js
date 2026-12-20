@@ -9,7 +9,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name        哔哩哔哩直播深色主题 (Bilibili Live Dark)
 // @namespace    https://live.bilibili.com/
-// @version      1.1.0
+// @version      1.1.1
 // @description  为哔哩哔哩直播页启用原生深色模式并统一为柔和深灰配色，弹幕/礼物/播放器保持正常，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
