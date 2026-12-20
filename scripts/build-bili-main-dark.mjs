@@ -8,7 +8,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         哔哩哔哩深色主题 (Bilibili Dark)
 // @namespace    https://bilibili.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  为哔哩哔哩网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js

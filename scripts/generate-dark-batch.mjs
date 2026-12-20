@@ -132,6 +132,7 @@ html.${p}-dark {
   background: #fff !important;
   filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;
   color-scheme: dark;
+  -webkit-text-stroke: 0.3px currentColor;
 }
 html.${p}-dark body,
 html.${p}-dark #root {

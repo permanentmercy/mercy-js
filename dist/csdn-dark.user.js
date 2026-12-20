@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CSDN深色主题 (CSDN Dark)
 // @namespace    https://csdn.net/
-// @version      1.0.1
+// @version      1.0.2
 // @description  为CSDN网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/代码保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/csdn-dark.user.js
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-const STYLE_DARK = "/* cs 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.cs-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n}\nhtml.cs-dark body,\nhtml.cs-dark #root {\n  background-color: #fff !important;\n}\nhtml.cs-dark img,\nhtml.cs-dark video,\nhtml.cs-dark canvas,\nhtml.cs-dark picture,\nhtml.cs-dark iframe,\nhtml.cs-dark [style*=\"background-image\"],\nhtml.cs-dark .cs-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.cs-dark [style*=\"background-image\"] img,\nhtml.cs-dark [style*=\"background-image\"] video,\nhtml.cs-dark .cs-bgimg img,\nhtml.cs-dark .cs-bgimg video,\nhtml.cs-dark .cs-bgimg .cs-bgimg {\n  filter: none !important;\n}\nhtml.cs-dark ::-webkit-scrollbar { background: #fff; }\nhtml.cs-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.cs-dark ::selection { background: #3b6fd4; color: #fff; }\n";
+const STYLE_DARK = "/* cs 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.cs-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n  -webkit-text-stroke: 0.3px currentColor;\n}\nhtml.cs-dark body,\nhtml.cs-dark #root {\n  background-color: #fff !important;\n}\nhtml.cs-dark img,\nhtml.cs-dark video,\nhtml.cs-dark canvas,\nhtml.cs-dark picture,\nhtml.cs-dark iframe,\nhtml.cs-dark [style*=\"background-image\"],\nhtml.cs-dark .cs-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.cs-dark [style*=\"background-image\"] img,\nhtml.cs-dark [style*=\"background-image\"] video,\nhtml.cs-dark .cs-bgimg img,\nhtml.cs-dark .cs-bgimg video,\nhtml.cs-dark .cs-bgimg .cs-bgimg {\n  filter: none !important;\n}\nhtml.cs-dark ::-webkit-scrollbar { background: #fff; }\nhtml.cs-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.cs-dark ::selection { background: #3b6fd4; color: #fff; }\n";
 const PREFIX = 'cs';
 const KEY = PREFIX + '_dark_enabled';
 const CLS = PREFIX + '-dark';

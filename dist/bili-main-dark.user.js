@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         哔哩哔哩深色主题 (Bilibili Dark)
 // @namespace    https://bilibili.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  为哔哩哔哩网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-main-dark.user.js
@@ -17,7 +17,7 @@
 
 (function () {
   'use strict';
-const STYLE_DARK = "/* biliweb 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.biliweb-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n}\nhtml.biliweb-dark body,\nhtml.biliweb-dark #root {\n  background-color: #fff !important;\n}\nhtml.biliweb-dark img,\nhtml.biliweb-dark video,\nhtml.biliweb-dark canvas,\nhtml.biliweb-dark picture,\nhtml.biliweb-dark iframe,\nhtml.biliweb-dark [style*=\"background-image\"],\nhtml.biliweb-dark .biliweb-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.biliweb-dark [style*=\"background-image\"] img,\nhtml.biliweb-dark [style*=\"background-image\"] video,\nhtml.biliweb-dark .biliweb-bgimg img,\nhtml.biliweb-dark .biliweb-bgimg video,\nhtml.biliweb-dark .biliweb-bgimg .biliweb-bgimg {\n  filter: none !important;\n}\nhtml.biliweb-dark ::-webkit-scrollbar { background: #fff; }\nhtml.biliweb-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.biliweb-dark ::selection { background: #3b6fd4; color: #fff; }\n";
+const STYLE_DARK = "/* biliweb 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.biliweb-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n  -webkit-text-stroke: 0.3px currentColor;\n}\nhtml.biliweb-dark body,\nhtml.biliweb-dark #root {\n  background-color: #fff !important;\n}\nhtml.biliweb-dark img,\nhtml.biliweb-dark video,\nhtml.biliweb-dark canvas,\nhtml.biliweb-dark picture,\nhtml.biliweb-dark iframe,\nhtml.biliweb-dark [style*=\"background-image\"],\nhtml.biliweb-dark .biliweb-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.biliweb-dark [style*=\"background-image\"] img,\nhtml.biliweb-dark [style*=\"background-image\"] video,\nhtml.biliweb-dark .biliweb-bgimg img,\nhtml.biliweb-dark .biliweb-bgimg video,\nhtml.biliweb-dark .biliweb-bgimg .biliweb-bgimg {\n  filter: none !important;\n}\nhtml.biliweb-dark ::-webkit-scrollbar { background: #fff; }\nhtml.biliweb-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.biliweb-dark ::selection { background: #3b6fd4; color: #fff; }\n";
 const PREFIX = 'biliweb';
 const KEY = PREFIX + '_dark_enabled';
 const CLS = PREFIX + '-dark';

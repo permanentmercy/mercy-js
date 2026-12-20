@@ -9,6 +9,7 @@ html.__CLS__ {
   background: #fff !important;
   filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;
   color-scheme: dark;
+  -webkit-text-stroke: 0.3px currentColor;
 }
 
 /* 图片、视频、画布、背景图元素二次反色，恢复原色 */

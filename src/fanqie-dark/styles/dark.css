@@ -8,6 +8,9 @@ html.fq-dark {
   background: #fff !important; /* 反色后为柔和深灰 #202020，避免透明区域露出系统白 */
   filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;
   color-scheme: dark;
+  /* 根元素 filter 会让 Chromium 改用灰阶抗锯齿，字看起来变细；
+     仿 Dark Reader 的 Text stroke 选项，用极细描边补回笔画厚度。 */
+  -webkit-text-stroke: 0.3px currentColor;
 }
 
 /* 图片、视频、画布、背景图元素二次反色，恢复原色

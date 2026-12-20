@@ -9,7 +9,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         百度翻译深色主题 (Baidu Fanyi Dark)
 // @namespace    https://fanyi.baidu.com/
-// @version      1.0.2
+// @version      1.0.3
 // @description  为百度翻译网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js

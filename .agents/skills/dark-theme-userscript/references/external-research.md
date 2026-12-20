@@ -29,6 +29,11 @@ Dark Reader 官方总结了纯 CSS filter 反色方案的固有问题：
   我们的 `contrast(0.7647) brightness(1.0667)` 相当于把暗部抬升到 `#202020` 同时把正文提到 `#f0f0f0`，
   但不要无限降低 contrast，否则文字发灰。注意 Dark Reader 的 Dynamic 模式不是滤镜，文字保持次像素抗锯齿；
   我们的整站反色会被 Chromium 降为灰阶抗锯齿，这是两种方案清晰度差异的根源。
+- Dark Reader 的 `Theme` 里还有 `textStroke`（0–1px，默认 0）：生成 `-webkit-text-stroke: Npx !important`
+  加在 `*:not(图标字体…)` 上，用于让暗色下的字更粗。我们在反色路线里用 `-webkit-text-stroke: 0.3px currentColor`
+  做同样的字重补偿；如果用户希望「完全和 Dark Reader 一样清晰」，就应改用它的 Dynamic 引擎（或原生语义配色），
+  而不是继续调滤镜。
+- Dark Reader 的默认暗色是背景 `#181a1b`、正文 `#e8e6e3`；我们用 `#202020` / `#f0f0f0` 作为更柔和的对应值。
 - Dark Reader 提供 `auto()` 跟随系统配色；若脚本需要跟随系统，可用 `matchMedia('(prefers-color-scheme: dark)')`
   或 `@media (prefers-color-scheme: dark)`，而不是写死。
 

@@ -30,9 +30,14 @@
   发灰进一步加重「不清晰」的观感。
 - 缓解：① 用 `contrast + brightness` 组合把正文提到 `#f0f0f0`（底仍是 `#202020`，对比约 14.3:1）；
   ② 能走语义配色（路线 C）的站点优先走语义配色，别用滤镜；
-  ③ 与 Dark Reader 同时开启会重复处理，选一个即可。
+  ③ 与 Dark Reader 同时开启会重复处理，选一个即可；
+  ④ 字重补偿：灰阶抗锯齿会让笔画显得更细（用户反馈「不是亮度问题而是字体厚度」）。
+  在根规则加 `-webkit-text-stroke: 0.3px currentColor;`（0.2–0.5 之间调），
+  与 Dark Reader 设置里的 `Text stroke`（默认 0，0–1px）是同一做法。
 - 无法通过 `text-rendering` / `font-smoothing` 恢复次像素抗锯齿；`-webkit-font-smoothing: antialiased`
   在 Windows 上还可能让字更细。
+- 要**根治**（恢复次像素抗锯齿）只能不用整页 filter：站点原生暗色/语义变量，或引入开源 `darkreader`
+  npm 包的 Dynamic 引擎（`DarkReader.enable({darkSchemeBackgroundColor:'#202020', darkSchemeTextColor:'#dfdfdf'})`）。
 
 ### 1.3 滤镜精度损失
 

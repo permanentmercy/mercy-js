@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖音深色主题 (Douyin Dark)
 // @namespace    https://douyin.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  为抖音网页版提供柔和深灰暗色主题（避免纯黑刺眼），视频/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-dark.user.js
@@ -16,7 +16,7 @@
 
 (function () {
   'use strict';
-const STYLE_DARK = "/* dy 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.dy-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n}\nhtml.dy-dark body,\nhtml.dy-dark #root {\n  background-color: #fff !important;\n}\nhtml.dy-dark img,\nhtml.dy-dark video,\nhtml.dy-dark canvas,\nhtml.dy-dark picture,\nhtml.dy-dark iframe,\nhtml.dy-dark [style*=\"background-image\"],\nhtml.dy-dark .dy-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.dy-dark [style*=\"background-image\"] img,\nhtml.dy-dark [style*=\"background-image\"] video,\nhtml.dy-dark .dy-bgimg img,\nhtml.dy-dark .dy-bgimg video,\nhtml.dy-dark .dy-bgimg .dy-bgimg {\n  filter: none !important;\n}\nhtml.dy-dark ::-webkit-scrollbar { background: #fff; }\nhtml.dy-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.dy-dark ::selection { background: #3b6fd4; color: #fff; }\n";
+const STYLE_DARK = "/* dy 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.dy-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n  -webkit-text-stroke: 0.3px currentColor;\n}\nhtml.dy-dark body,\nhtml.dy-dark #root {\n  background-color: #fff !important;\n}\nhtml.dy-dark img,\nhtml.dy-dark video,\nhtml.dy-dark canvas,\nhtml.dy-dark picture,\nhtml.dy-dark iframe,\nhtml.dy-dark [style*=\"background-image\"],\nhtml.dy-dark .dy-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.dy-dark [style*=\"background-image\"] img,\nhtml.dy-dark [style*=\"background-image\"] video,\nhtml.dy-dark .dy-bgimg img,\nhtml.dy-dark .dy-bgimg video,\nhtml.dy-dark .dy-bgimg .dy-bgimg {\n  filter: none !important;\n}\nhtml.dy-dark ::-webkit-scrollbar { background: #fff; }\nhtml.dy-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.dy-dark ::selection { background: #3b6fd4; color: #fff; }\n";
 const PREFIX = 'dy';
 const KEY = PREFIX + '_dark_enabled';
 const CLS = PREFIX + '-dark';

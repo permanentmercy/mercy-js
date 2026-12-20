@@ -118,6 +118,10 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
   **这几个数必须成对改，并且顺序不能颠倒**，否则图片偏色/发灰。
 - 只写 `contrast` 时文字最高只能到 `#dfdfdf`（旧配方的发灰感）；加 `brightness` 就能在底色不变的前提下
   把正文提到 `#f0f0f0`，对比度从约 12.2:1 提到约 14.3:1。
+- **字重补偿**：根元素 `filter` 让文字走灰阶抗锯齿后，笔画观感会变细（不只是变暗）。在根规则加
+  `-webkit-text-stroke: 0.3px currentColor;`（可继承，0.2–0.5 之间调；太大就会像描边字）。
+  这正是 Dark Reader 设置里的 `Text stroke` 选项（默认 0，范围 0–1px）。
+  注意它只能补厚度，不能让 Chromium 恢复次像素抗锯齿；彻底方案见第 0 节路线 C 或「Dark Reader 库」。
 
 ## 6. 验证清单
 
@@ -138,6 +142,9 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 - **整站反色的字体永远不如 Dark Reader「Dynamic Theme」清晰**：根元素的 `filter` 会把整页合成到单独图层，
   Chromium 因此关闭次像素/LCD 抗锯齿（ClearType），文字变灰阶；Dark Reader 的动态模式是改写网站颜色，
   不是滤镜，所以保留了次像素抗锯齿。反色路线靠「提亮正文到 #f0f0f0」补偿观感；要求清晰度优先用路线 C。
+- 灰阶抗锯齿还会让字看起来更细 → 加 `-webkit-text-stroke: 0.3px currentColor;` 补笔画厚度。
+  只靠亮度/对比度解决不了「变细」。如果用户要完全清除该问题，需要停止使用整页 filter，改用原生语义配色
+  或把开源 `darkreader` 库（Dynamic 引擎）作为路由渲染（`@require` npm 包，支持 `textStroke` 等设置）。
 - CSS filter 在 0/255 截断，极暗/极亮像素最多压缩约 15 级（可接受）。
 - 嵌套媒体要 `filter: none`，否则重复反色；`filter` 加在 `html` 上会改变 `position: fixed` 的包含块。
 - 与 Dark Reader 冲突时让本脚本接管；不要隐藏 SVG sprite 节点。

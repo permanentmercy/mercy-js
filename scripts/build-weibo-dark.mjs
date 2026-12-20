@@ -8,7 +8,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         微博深色主题 (Weibo Dark)
 // @namespace    https://weibo.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  为微博网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/头像保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
