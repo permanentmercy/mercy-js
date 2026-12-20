@@ -8,6 +8,7 @@
 | :--- | :--- | :--- |
 | 番茄小说深色主题 (`fanqie-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanqie-dark.user.js |
 | 知乎深色主题 (`zhihu-dark`) | 1.1.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/zhihu-dark.user.js |
+| 百度翻译深色主题 (`fanyi-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanyi-dark.user.js |
 | 斗鱼直播极致净化 (`douyu-cleaner`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyu-cleaner.user.js |
 
 ## 安装与自动更新
@@ -27,6 +28,7 @@
 # 构建单个脚本
 node scripts/build-fanqie-dark.mjs
 node scripts/build-zhihu-dark.mjs
+node scripts/build-fanyi-dark.mjs
 
 # 构建 + 语法校验 + commit + push 一键发布（先在 build 脚本里递增 @version）
 node scripts/publish-userscripts.mjs
@@ -54,4 +56,5 @@ node scripts/watch-userscripts.mjs
 - 统一色板：页面底 `#202020`、卡片 `#2b2b2b`、浮层 `#333333`、正文 `#dfdfdf`、次要文字 `#b8b8b8`、描边 `#3a3a3a`（禁止纯黑）。
 - `fanqie-dark`：整站反色 `invert(1) hue-rotate(180deg) contrast(0.75)`，媒体元素 `contrast(1.3333) hue-rotate(180deg) invert(1)` 还原。
 - `zhihu-dark`：站点原生 `data-theme=dark` + cookie `themeApp/themeModeApp`，语义变量覆盖，不使用滤镜。
+- `fanyi-dark`：整站反色 + 运行时扫描带 `background-image` 的节点做二次反色，适配哈希类名。
 - 每次发布都要递增 `@version`，油猴才会接受更新。

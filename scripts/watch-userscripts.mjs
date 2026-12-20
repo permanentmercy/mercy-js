@@ -10,6 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TARGETS = [
   { name: 'fanqie-dark', src: 'src/fanqie-dark', build: 'scripts/build-fanqie-dark.mjs' },
   { name: 'zhihu-dark', src: 'src/zhihu-dark', build: 'scripts/build-zhihu-dark.mjs' },
+  { name: 'fanyi-dark', src: 'src/fanyi-dark', build: 'scripts/build-fanyi-dark.mjs' },
 ];
 
 function stamp() { return new Date().toTimeString().slice(0, 8); }

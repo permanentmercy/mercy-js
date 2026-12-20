@@ -1,0 +1,40 @@
+/* 百度翻译深色主题 · 整站反色路线（站点类名哈希、无原生暗色，走 skill 路线 A）
+   滤镜成对本，必须一起修改：C = 0.75，逆运算 1/C = 1.3333。
+   结果：页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+html.fy-dark {
+  background: #fff !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  color-scheme: dark;
+}
+
+/* 站点给 body/html/#root 写死了 #edf1f9，统一改成 #fff 以落到 #202020 */
+html.fy-dark body,
+html.fy-dark #root {
+  background-color: #fff !important;
+}
+
+/* 媒体元素与带背景图的元素二次反色，恢复原色 */
+html.fy-dark img,
+html.fy-dark video,
+html.fy-dark canvas,
+html.fy-dark picture,
+html.fy-dark iframe,
+html.fy-dark embed,
+html.fy-dark object,
+html.fy-dark [style*="background-image"],
+html.fy-dark .fy-bgimg {
+  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+}
+
+/* 防止嵌套元素被重复反色 */
+html.fy-dark [style*="background-image"] img,
+html.fy-dark [style*="background-image"] video,
+html.fy-dark .fy-bgimg img,
+html.fy-dark .fy-bgimg video,
+html.fy-dark .fy-bgimg .fy-bgimg {
+  filter: none !important;
+}
+
+html.fy-dark ::-webkit-scrollbar { background: #fff; }
+html.fy-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+html.fy-dark ::selection { background: #3b6fd4; color: #fff; }
