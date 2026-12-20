@@ -19,6 +19,7 @@ const TARGETS = [
   { name: 'csdn-dark', src: 'src/csdn-dark', build: 'scripts/build-csdn-dark.mjs' },
   { name: 'douyin-dark', src: 'src/douyin-dark', build: 'scripts/build-douyin-dark.mjs' },
   { name: 'juejin-dark', src: 'src/juejin-dark', build: 'scripts/build-juejin-dark.mjs' },
+  { name: 'douyin-cleaner', src: 'src/douyin-cleaner', build: 'scripts/build-douyin-cleaner.mjs' },
 ];
 
 function stamp() { return new Date().toTimeString().slice(0, 8); }

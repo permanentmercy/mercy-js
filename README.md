@@ -17,6 +17,7 @@
 | CSDN深色主题 (`csdn-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/csdn-dark.user.js |
 | 抖音深色主题 (`douyin-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-dark.user.js |
 | 掘金深色主题 (`juejin-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/juejin-dark.user.js |
+| 抖音直播净化 (`douyin-cleaner`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-cleaner.user.js |
 
 ## 安装与自动更新
 
@@ -76,3 +77,9 @@ node scripts/watch-userscripts.mjs
 - `juejin-dark`：原生 `body[data-theme=dark]` + localStorage `juejin_2608_theme`，覆盖 `--juejin-*` 语义变量（路线 C）。
 - `fanqie-dark` 另保留阅读页排版 `src/fanqie-dark/styles/reader.css`（字号/行高/宽度）。
 - 每次发布都要递增 `@version`，油猴才会接受更新。
+
+## 抖音直播净化
+
+- 屏蔽：底部礼物栏/充值入口、右上角人气榜、右侧在线观众/贡献排行榜、飘屏礼物与进房特效。
+- 保留：视频画面与右侧聊天弹幕。
+- 油猴菜单可单独开关每一项；样式只作用于带 `data-dy-clean-hide` 标记的节点。

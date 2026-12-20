@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUILDS = [
   'build-fanqie-dark.mjs', 'build-zhihu-dark.mjs', 'build-fanyi-dark.mjs', 'build-bili-dark.mjs',
   'build-douyu-cleaner.mjs', 'build-bili-main-dark.mjs', 'build-weibo-dark.mjs', 'build-tieba-dark.mjs',
-  'build-csdn-dark.mjs', 'build-douyin-dark.mjs', 'build-juejin-dark.mjs',
+  'build-csdn-dark.mjs', 'build-douyin-dark.mjs', 'build-juejin-dark.mjs', 'build-douyin-cleaner.mjs',
 ];
 const DISTS = BUILDS.map((b) => b.replace(/^build-/, '').replace(/\.mjs$/, '.user.js'));
 
