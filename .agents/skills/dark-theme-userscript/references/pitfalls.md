@@ -8,15 +8,31 @@
 
 - 现象：v1 用 `invert(1) ... brightness(0.9)`，底色仍是纯黑 `#000`，用户反馈「太黑」。
 - 根因：`brightness()` 乘以 0 仍是 0，无法抬升纯黑。
-- 做法：改用 `contrast(c)`。映射为 `final = c × (1 - source) + 0.5 × (1 - c)`；
-  `C=0.75` 时白底 `#fff → #202020`，黑字 `#000 → #dfdfdf`。
+- 做法：改用 `contrast(C)` + `brightness(B)`。映射为
+  `final = B × (C × (1 - source) + 0.5 × (1 - C))`；
+  `C=0.7647, B=1.0667` 时白底 `#fff → #202020`，黑字 `#000 → #f0f0f0`。
 
-### 1.2 滤镜必须成对修改
+### 1.2 滤镜必须成对修改（且逆序）
 
 - `contrast(c)` 的逆运算是 `contrast(1/c)`；`invert(1)` 与 `hue-rotate(180deg)` 自逆。
-- 媒体元素二次反色必须写 `filter: contrast(1/C) hue-rotate(180deg) invert(1)`。
-- 曾把全局改成 `0.8`、媒体仍留 `1.25`，图片整体发灰；**任何柔和度调整都要同时改两个值**。
-- 当前统一值：`0.75 ↔ 1.3333`。
+- 正变换顺序是 `invert → hue-rotate → contrast(C) → brightness(B)`；
+  逆运算要把顺序倒过来：`brightness(1/B) → contrast(1/C) → hue-rotate(180deg) → invert(1)`。
+  当前统一值：正 `contrast(0.7647) brightness(1.0667)`，逆 `brightness(0.9375) contrast(1.3077)`。
+- 曾把全局改成 `0.8`、媒体仍留 `1.25`，图片整体发灰；**任何调整都要同时改两处并保持顺序**。
+
+### 1.2b 反色路线文字为什么不清晰（重要）
+
+- 现象：同一页面，本脚本（整站反色）的文字不如 Dark Reader 的「Dynamic Theme」清晰。
+- 根因一：`filter` 加在根元素上，Chromium 会把整页合成到单独的 offscreen 图层再滤镜，
+  于是**关闭次像素/LCD 抗锯齿（Windows ClearType）**，文字变成灰阶抗锯齿，边缘发虚。
+  Dark Reader 动态模式是改写颜色而非对整页套滤镜，所以保留了次像素抗锯齿。
+- 根因二：旧配方只有 `contrast(0.75)`，白底变 `#202020` 时黑字只能到 `#dfdfdf`，对比只有约 12.2:1，
+  发灰进一步加重「不清晰」的观感。
+- 缓解：① 用 `contrast + brightness` 组合把正文提到 `#f0f0f0`（底仍是 `#202020`，对比约 14.3:1）；
+  ② 能走语义配色（路线 C）的站点优先走语义配色，别用滤镜；
+  ③ 与 Dark Reader 同时开启会重复处理，选一个即可。
+- 无法通过 `text-rendering` / `font-smoothing` 恢复次像素抗锯齿；`-webkit-font-smoothing: antialiased`
+  在 Windows 上还可能让字更细。
 
 ### 1.3 滤镜精度损失
 
@@ -37,7 +53,7 @@
 - 百度翻译、B 站直播的 CSS 模块类名是哈希（如 `rInWakhG`、`data-v-xxxx`），且浅色写死在样式表中。
 - 做法：运行时扫 DOM，用 `getComputedStyle(el).backgroundImage` 是否含 `url(` 来打标做二次反色；
   直播页再把 `backgroundColor` 近白（RGB 均 >235 且 alpha≥0.5）改成 `#2b2b2b`、
-  `color` 近黑（RGB 均 <70）改成 `#dfdfdf`。
+  `color` 近黑（RGB 均 <70）改成 `#dfdfdf`（语义路线的正文标准）。
 
 ### 2.2 高频 DOM 的性能陷阱
 

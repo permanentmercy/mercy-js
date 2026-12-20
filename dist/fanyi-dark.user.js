@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         百度翻译深色主题 (Baidu Fanyi Dark)
 // @namespace    https://fanyi.baidu.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  为百度翻译网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanyi-dark.user.js
@@ -16,7 +16,7 @@
 
 (function () {
   'use strict';
-const STYLE_DARK = "/* 百度翻译深色主题 · 整站反色路线（站点类名哈希、无原生暗色，走 skill 路线 A）\n   滤镜成对本，必须一起修改：C = 0.75，逆运算 1/C = 1.3333。\n   结果：页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */\nhtml.fy-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;\n  color-scheme: dark;\n}\n\n/* 站点给 body/html/#root 写死了 #edf1f9，统一改成 #fff 以落到 #202020 */\nhtml.fy-dark body,\nhtml.fy-dark #root {\n  background-color: #fff !important;\n}\n\n/* 媒体元素与带背景图的元素二次反色，恢复原色 */\nhtml.fy-dark img,\nhtml.fy-dark video,\nhtml.fy-dark canvas,\nhtml.fy-dark picture,\nhtml.fy-dark iframe,\nhtml.fy-dark embed,\nhtml.fy-dark object,\nhtml.fy-dark [style*=\"background-image\"],\nhtml.fy-dark .fy-bgimg {\n  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;\n}\n\n/* 防止嵌套元素被重复反色 */\nhtml.fy-dark [style*=\"background-image\"] img,\nhtml.fy-dark [style*=\"background-image\"] video,\nhtml.fy-dark .fy-bgimg img,\nhtml.fy-dark .fy-bgimg video,\nhtml.fy-dark .fy-bgimg .fy-bgimg {\n  filter: none !important;\n}\n\nhtml.fy-dark ::-webkit-scrollbar { background: #fff; }\nhtml.fy-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.fy-dark ::selection { background: #3b6fd4; color: #fff; }\n";
+const STYLE_DARK = "/* 百度翻译深色主题 · 整站反色路线（站点类名哈希、无原生暗色，走 skill 路线 A）\n   滤镜成对本，必须一起修改（逆运算顺序相反）：\n     html.fy-dark : invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667)\n     媒体元素     : brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1)\n   结果：页面底色 ≈ #202020，正文 ≈ #f0f0f0（不再是发灰的 #dfdfdf）。 */\nhtml.fy-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n}\n\n/* 站点给 body/html/#root 写死了 #edf1f9，统一改成 #fff 以落到 #202020 */\nhtml.fy-dark body,\nhtml.fy-dark #root {\n  background-color: #fff !important;\n}\n\n/* 媒体元素与带背景图的元素二次反色，恢复原色 */\nhtml.fy-dark img,\nhtml.fy-dark video,\nhtml.fy-dark canvas,\nhtml.fy-dark picture,\nhtml.fy-dark iframe,\nhtml.fy-dark embed,\nhtml.fy-dark object,\nhtml.fy-dark [style*=\"background-image\"],\nhtml.fy-dark .fy-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\n\n/* 防止嵌套元素被重复反色 */\nhtml.fy-dark [style*=\"background-image\"] img,\nhtml.fy-dark [style*=\"background-image\"] video,\nhtml.fy-dark .fy-bgimg img,\nhtml.fy-dark .fy-bgimg video,\nhtml.fy-dark .fy-bgimg .fy-bgimg {\n  filter: none !important;\n}\n\nhtml.fy-dark ::-webkit-scrollbar { background: #fff; }\nhtml.fy-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.fy-dark ::selection { background: #3b6fd4; color: #fff; }\n";
 const PREFIX = "fy";
 const KEY = PREFIX + '_dark_enabled';
 const CLS = PREFIX + '-dark';

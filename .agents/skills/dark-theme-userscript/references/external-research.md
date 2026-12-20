@@ -26,7 +26,9 @@ Dark Reader 官方总结了纯 CSS filter 反色方案的固有问题：
   能启用站点原生暗色时，优先用原生属性 + 变量覆盖，而不是 `filter: invert()`。
 - 走路线 A 时必须自己处理：媒体/背景图二次反色、fixed 定位、文字锐度、嵌套反色、发光/阴影颜色。
 - 反色参数可调：Dark Reader 暴露 `brightness / contrast / sepia`（默认约 100/90/10）。
-  我们的 `contrast(0.75)` 相当于把暗部抬升，避免纯黑刺眼；但不要无限降低，否则文字发灰。
+  我们的 `contrast(0.7647) brightness(1.0667)` 相当于把暗部抬升到 `#202020` 同时把正文提到 `#f0f0f0`，
+  但不要无限降低 contrast，否则文字发灰。注意 Dark Reader 的 Dynamic 模式不是滤镜，文字保持次像素抗锯齿；
+  我们的整站反色会被 Chromium 降为灰阶抗锯齿，这是两种方案清晰度差异的根源。
 - Dark Reader 提供 `auto()` 跟随系统配色；若脚本需要跟随系统，可用 `matchMedia('(prefers-color-scheme: dark)')`
   或 `@media (prefers-color-scheme: dark)`，而不是写死。
 

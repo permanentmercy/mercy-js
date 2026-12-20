@@ -37,7 +37,8 @@ cookie / localStorage / React 状态里，CSS-in-JS（Emotion/styled-components�
 
 ## 1. 统一配色（强制）
 
-页面底色 **#202020**、卡片 #2b2b2b、浮层 #333333、正文 #dfdfdf、次要文字 #b8b8b8、描边 #3a3a3a。
+页面底色 **#202020**、卡片 #2b2b2b、浮层 #333333、正文 #dfdfdf（整站反色路线因滤镜损失锐度，
+实测等效正文要提到约 **#f0f0f0**，见第 5 节）、次要文字 #b8b8b8、描边 #3a3a3a。
 **禁止把页面底色做成纯黑 #000**（用户反馈「太黑了」的根因）。完整色板与反色源值换算见
 `references/dark-palette.md`。
 
@@ -94,25 +95,35 @@ public/<site>-dark/vN/plan.md, result.md
 
 ```css
 html.<prefix>-dark {
-  background: #fff !important;                                     /* 反色后 ≈ #202020 */
-  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;  /* C = 0.75 */
+  background: #fff !important;                                                          /* 反色后 ≈ #202020 */
+  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;  /* 底 #202020 / 字 #f0f0f0 */
 }
 html.<prefix>-dark img, video, canvas, picture, iframe,
 html.<prefix>-dark [style*="background-image"], .book-cover, ... {
-  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important; /* 1/C = 1.3333 */
+  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;  /* 逆运算，顺序相反 */
 }
 html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
-  filter: none !important;                                       /* 防止嵌套二次反色 */
+  filter: none !important;                                                              /* 防止嵌套二次反色 */
 }
 ```
 
-原理：`contrast(c)` 的逆运算是 `contrast(1/c)`；`invert(1)` 与 `hue-rotate(180deg)` 自逆，
-在两端相邻处互相抵消。**调整柔和度时 `0.75` 与 `1.3333` 必须同时改**，否则图片会偏色/发灰。
+原理（全部按 0/1 归一化通道计算；滤镜从左到右作用于输出，逆运算必须**倒序**）：
+
+- 正变换：`invert(1)` 和 `hue-rotate(180deg)` 自逆；`contrast(C)` 是 `C·x + (1-C)/2`；
+  `brightness(B)` 是 `B·x`。对灰阶有 `bg = B·(1-C)/2`，`text = B·(1+C)/2`。
+- 两个参数正好解出「底色」与「正文亮度」：`B = bg + text`，`C = (text - bg) / B`。
+  当前取值 `C=0.7647, B=1.0667` → 白底 `#ffffff → #202020`，黑字 `#000000 → #f0f0f0`。
+- 媒体逆变换 = `brightness(1/B)` → `contrast(1/C)` → `hue-rotate(180deg)` → `invert(1)`，
+  即 `brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1)`。
+  **这几个数必须成对改，并且顺序不能颠倒**，否则图片偏色/发灰。
+- 只写 `contrast` 时文字最高只能到 `#dfdfdf`（旧配方的发灰感）；加 `brightness` 就能在底色不变的前提下
+  把正文提到 `#f0f0f0`，对比度从约 12.2:1 提到约 14.3:1。
 
 ## 6. 验证清单
 
 1. `node scripts/build-<site>-dark.mjs` → `node --check dist/<site>-dark.user.js`（必须退出码 0）。
-2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #202020、正文落在 #dfdfdf。
+2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #202020、正文落在 #dfdfdf（语义路线）
+   或 #f0f0f0（整站反色路线）。
 3. 在线验证（有 DevTools MCP 时）：截图前后对比；检查封面/图片颜色、滚动条、选中文字、
    输入框、SPA 跳转后样式是否还在。没有浏览器连接时，在 `result.md` 如实注明未实测。
 4. 更新 `public/<site>-dark/vN/plan.md` + `result.md` 与 `public/plan.md` 版本索引。
@@ -123,7 +134,10 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 
 **反色路线**
 - 纯黑刺眼要用 `contrast()` 抬升暗部；`brightness()` 对纯黑无效。
-- `contrast(c)` 逆运算是 `contrast(1/c)`，两者必须成对改（`0.75 ↔ 1.3333`），否则图片发灰偏暗。
+- 反色参数必须成对改且逆序（`contrast(0.7647) brightness(1.0667)` ↔ `brightness(0.9375) contrast(1.3077)`）。
+- **整站反色的字体永远不如 Dark Reader「Dynamic Theme」清晰**：根元素的 `filter` 会把整页合成到单独图层，
+  Chromium 因此关闭次像素/LCD 抗锯齿（ClearType），文字变灰阶；Dark Reader 的动态模式是改写网站颜色，
+  不是滤镜，所以保留了次像素抗锯齿。反色路线靠「提亮正文到 #f0f0f0」补偿观感；要求清晰度优先用路线 C。
 - CSS filter 在 0/255 截断，极暗/极亮像素最多压缩约 15 级（可接受）。
 - 嵌套媒体要 `filter: none`，否则重复反色；`filter` 加在 `html` 上会改变 `position: fixed` 的包含块。
 - 与 Dark Reader 冲突时让本脚本接管；不要隐藏 SVG sprite 节点。

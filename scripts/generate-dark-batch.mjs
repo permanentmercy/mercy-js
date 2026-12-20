@@ -124,11 +124,13 @@ try {
 `;
 
 const invertCss = (p) => `/* ${p} 深色主题 · 整站反色路线（skill 路线 A）
-   滤镜成对：contrast(0.75) ↔ contrast(1.3333)，改动必须同时改。
-   页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+   滤镜成对（逆运算顺序相反）：
+     invert → contrast(0.7647) → brightness(1.0667)
+     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert
+   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */
 html.${p}-dark {
   background: #fff !important;
-  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;
   color-scheme: dark;
 }
 html.${p}-dark body,
@@ -142,7 +144,7 @@ html.${p}-dark picture,
 html.${p}-dark iframe,
 html.${p}-dark [style*="background-image"],
 html.${p}-dark .${p}-bgimg {
-  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;
 }
 html.${p}-dark [style*="background-image"] img,
 html.${p}-dark [style*="background-image"] video,

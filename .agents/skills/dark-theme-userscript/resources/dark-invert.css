@@ -1,11 +1,13 @@
 /* 统一暗色风格 · 整站反色路线
-   滤镜成对本，必须一起修改：
-     html.__CLS__ : invert(1) hue-rotate(180deg) contrast(0.75)
-     媒体元素     : contrast(1.3333) hue-rotate(180deg) invert(1)
-   结果：页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+   滤镜成对本，必须一起修改（逆运算顺序相反）：
+     html.__CLS__ : invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667)
+     媒体元素     : brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1)
+   结果：页面底色 ≈ #202020，正文 ≈ #f0f0f0。
+   为什么要 brightness 提亮文字：根元素 filter 会让 Chromium 放弃次像素抗锯齿，
+   文字只能靠更高的对比度（#f0f0f0 on #202020 ≈ 14.3:1）维持清晰观感。 */
 html.__CLS__ {
   background: #fff !important;
-  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;
   color-scheme: dark;
 }
 
@@ -18,7 +20,7 @@ html.__CLS__ iframe,
 html.__CLS__ embed,
 html.__CLS__ object,
 html.__CLS__ [style*="background-image"] {
-  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;
 }
 
 /* 避免嵌套元素被重复反色（例如封面里的图片） */

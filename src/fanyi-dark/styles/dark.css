@@ -1,9 +1,11 @@
 /* 百度翻译深色主题 · 整站反色路线（站点类名哈希、无原生暗色，走 skill 路线 A）
-   滤镜成对本，必须一起修改：C = 0.75，逆运算 1/C = 1.3333。
-   结果：页面底色 ≈ #202020，正文 ≈ #dfdfdf，不是刺眼纯黑。 */
+   滤镜成对本，必须一起修改（逆运算顺序相反）：
+     html.fy-dark : invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667)
+     媒体元素     : brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1)
+   结果：页面底色 ≈ #202020，正文 ≈ #f0f0f0（不再是发灰的 #dfdfdf）。 */
 html.fy-dark {
   background: #fff !important;
-  filter: invert(1) hue-rotate(180deg) contrast(0.75) !important;
+  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;
   color-scheme: dark;
 }
 
@@ -23,7 +25,7 @@ html.fy-dark embed,
 html.fy-dark object,
 html.fy-dark [style*="background-image"],
 html.fy-dark .fy-bgimg {
-  filter: contrast(1.3333) hue-rotate(180deg) invert(1) !important;
+  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;
 }
 
 /* 防止嵌套元素被重复反色 */
