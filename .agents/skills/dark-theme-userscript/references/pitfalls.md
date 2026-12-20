@@ -163,6 +163,10 @@
 - 开关打开后实测（VM 2.50.0 + CFT 159，线上 CSDN 文章）：`data-darkreader-mode=dynamic`、56 个
   `style.darkreader`、正文变暗，证明 1.1.1 的 GM_xmlhttpRequest 桥与 domWatcher 在暴力猴同样有效。
 - 结论：暴力猴用户报「完全没效果」时，先让其确认「允许用户脚本」开关和脚本版本，再怀疑脚本本身。
+- **内联引擎的注入时序坑**：暴力猴 MV3 在 `document-start` 注入时，脚本顶部内联的 DarkReader UMD 可能
+  还没挂到全局，`apply()` 里一次性 `getEngine()` 返回 null 就 `return`，之后再也不重试 → 主题永不生效。
+  实机表现：版本正确、代码正确、手动在 DevTools 里执行脚本则正常，但正常注入无效。
+  解决：引擎未就绪时用 `setInterval`（100ms × 50）轮询重试，就绪后 `apply(true)`；别只 warn 一次。
 
 ### 7.4 `@require` 引擎改为内联（避免下载失败）
 

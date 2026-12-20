@@ -72,11 +72,29 @@ function gmFetch(url) {
 
 let enabled = getStored(KEY, true);
 let domWatcher = null;
+let engineRetry = null;
+const ENGINE_RETRY_MAX = 50; // 50 × 100ms = 5s
 
 function apply(flag) {
   const engine = getEngine();
   if (!engine) {
-    console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未加载，请更新脚本或反馈。');
+    // 暴力猴等注入器在 document-start 阶段，内联引擎可能尚未挂到全局；
+    // 不能只 warn 一次就放弃，否则主题永远不生效。轮询等待引擎就绪。
+    if (flag && !engineRetry) {
+      let tries = 0;
+      engineRetry = setInterval(() => {
+        const e = getEngine();
+        if (e) {
+          clearInterval(engineRetry);
+          engineRetry = null;
+          apply(true);
+        } else if (++tries >= ENGINE_RETRY_MAX) {
+          clearInterval(engineRetry);
+          engineRetry = null;
+          console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未就绪，请更新脚本或反馈。');
+        }
+      }, 100);
+    }
     return;
   }
   if (domWatcher) { domWatcher.disconnect(); domWatcher = null; }

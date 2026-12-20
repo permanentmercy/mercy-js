@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         番茄小说深色主题 (Fanqie Dark)
 // @namespace    https://fanqienovel.com/
-// @version      1.4.1
+// @version      1.4.2
 // @description  为番茄小说网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanqie-dark.user.js
@@ -114,6 +114,7 @@ function injectReaderStyle() {
 
 let enabled = getStored(KEY, true);
 let domWatcher = null;
+let engineRetry = null;
 let classWatcher = null;
 
 function ensureClassWatcher() {
@@ -130,7 +131,14 @@ function apply(flag) {
   ensureClassWatcher();
   const engine = getEngine();
   if (!engine) {
-    console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未加载，请更新脚本或反馈。');
+    if (flag && !engineRetry) {
+      let tries = 0;
+      engineRetry = setInterval(() => {
+        const e = getEngine();
+        if (e) { clearInterval(engineRetry); engineRetry = null; apply(true); }
+        else if (++tries >= 50) { clearInterval(engineRetry); engineRetry = null; console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未就绪'); }
+      }, 100);
+    }
     return;
   }
   if (domWatcher) { domWatcher.disconnect(); domWatcher = null; }

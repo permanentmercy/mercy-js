@@ -6,16 +6,16 @@
 
 | 脚本 | 版本 | 安装 / 自动更新地址 |
 | :--- | :--- | :--- |
-| 番茄小说深色主题 (`fanqie-dark`) | 1.4.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanqie-dark.user.js |
+| 番茄小说深色主题 (`fanqie-dark`) | 1.4.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanqie-dark.user.js |
 | 知乎深色主题 (`zhihu-dark`) | 1.1.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/zhihu-dark.user.js |
-| 百度翻译深色主题 (`fanyi-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanyi-dark.user.js |
+| 百度翻译深色主题 (`fanyi-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/fanyi-dark.user.js |
 | 哔哩哔哩直播深色主题 (`bili-dark`) | 1.1.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-dark.user.js |
 | 斗鱼直播极致净化 (`douyu-cleaner`) | 1.2.3 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyu-cleaner.user.js |
-| 哔哩哔哩主站深色主题 (`bili-main-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-main-dark.user.js |
-| 微博深色主题 (`weibo-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/weibo-dark.user.js |
-| 百度贴吧深色主题 (`tieba-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/tieba-dark.user.js |
-| CSDN深色主题 (`csdn-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/csdn-dark.user.js |
-| 抖音深色主题 (`douyin-dark`) | 1.2.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-dark.user.js |
+| 哔哩哔哩主站深色主题 (`bili-main-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-main-dark.user.js |
+| 微博深色主题 (`weibo-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/weibo-dark.user.js |
+| 百度贴吧深色主题 (`tieba-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/tieba-dark.user.js |
+| CSDN深色主题 (`csdn-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/csdn-dark.user.js |
+| 抖音深色主题 (`douyin-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-dark.user.js |
 | 掘金深色主题 (`juejin-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/juejin-dark.user.js |
 
 ## 安装与自动更新

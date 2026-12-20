@@ -85,6 +85,7 @@ function injectReaderStyle() {
 
 let enabled = getStored(KEY, true);
 let domWatcher = null;
+let engineRetry = null;
 let classWatcher = null;
 
 function ensureClassWatcher() {
@@ -101,7 +102,14 @@ function apply(flag) {
   ensureClassWatcher();
   const engine = getEngine();
   if (!engine) {
-    console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未加载，请更新脚本或反馈。');
+    if (flag && !engineRetry) {
+      let tries = 0;
+      engineRetry = setInterval(() => {
+        const e = getEngine();
+        if (e) { clearInterval(engineRetry); engineRetry = null; apply(true); }
+        else if (++tries >= 50) { clearInterval(engineRetry); engineRetry = null; console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未就绪'); }
+      }, 100);
+    }
     return;
   }
   if (domWatcher) { domWatcher.disconnect(); domWatcher = null; }
