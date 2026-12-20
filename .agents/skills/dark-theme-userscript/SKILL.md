@@ -26,6 +26,9 @@ description: >-
 选路线前先抓一次线上 HTML/CSS，确认是否存在原生暗色属性与语义变量；有的话优先路线 C，
 因为图片、fixed 定位、输入框都不会被滤镜影响。参考实现：`src/zhihu-dark/`。
 
+路线优先级有外部依据：Dark Reader 官方总结了 CSS filter 反色的固有问题（深色区域变白、
+滚动变卡、文字模糊、弹层消失、颜色发灰）。详见 [references/external-research.md](./references/external-research.md)。
+
 **全面覆盖的关键**：很多站点（如知乎）SSR 只输出 `data-theme="light"`，真正的主题状态存在
 cookie / localStorage / React 状态里，CSS-in-JS（Emotion/styled-components）会按 JS 状态生成
 写死的背景色。只改 DOM 属性会导致部分组件仍是浅色。务必在 JS bundle 里搜主题状态键
@@ -82,6 +85,10 @@ public/<site>-dark/vN/plan.md, result.md
 - `GM_*` 用 `typeof` 判断并 `try/catch`，不可用时回退 `localStorage`；无油猴环境也能降级运行。
 - `MutationObserver` 监听 `html.class`，兼容站点 SPA 重写类名。
 - 菜单命令固定文案：`切换深色主题 (开/关)`，状态持久化。
+- metadata 块必须放在文件最开头，每行 `//` 后**恰好一个空格**，兼容 ScriptCat/Violentmonkey；
+  `@version` 不写就不会自动更新。详见 `references/external-research.md` 第 3、4 节。
+- 加 `color-scheme: dark`（让浏览器自动处理滚动条/表单控件/UA UI）；需要跟随系统时用
+  `@media (prefers-color-scheme: dark)` 或 `matchMedia`。
 
 ## 5. 反色滤镜配方（成对修改，关键）
 
@@ -135,6 +142,7 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 
 **发布与更新**
 - 油猴忽略 `file://` 更新地址，必须 http(s)；`@version` 不递增就不接受更新。
+- Violentmonkey/Tampermonkey 都**禁止 `@require` 本地文件**，所以「壳脚本 + `@require file://` 实时同步」不可行。
 - Tampermonkey 脚本更新检查最快 6 小时（默认每天），本地 server 也不实时；
   只有「从硬盘跟踪更改」是约 2 秒轮询，但句柄只在内存，重启/关闭 Dashboard 后要重选。
 - 手动改过编辑器脚本会禁用自动更新。
@@ -145,6 +153,12 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
   被移除的目录可能被删，要用 `git fetch <旧SHA>` + `git restore --source=FETCH_HEAD` 找回本地文件。
 - 清理 backup refs（`.git/refs/original`）、reflog expire、gc 才能真正从历史移除。
 - 重写历史后 `push --force-with-lease` 会因 stale info 失败，改用 `--force-with-lease=refs/heads/main:<远端SHA>`。
+
+## 9. 参考资料
+
+- [references/dark-palette.md](./references/dark-palette.md)：统一色板与反色源值换算。
+- [references/pitfalls.md](./references/pitfalls.md)：实战踩坑全记录。
+- [references/external-research.md](./references/external-research.md)：Dark Reader、MDN、Tampermonkey/Violentmonkey 文档调研结论。
 
 ## 8. 免手动粘贴更新
 
