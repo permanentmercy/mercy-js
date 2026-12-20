@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 // 油猴靠 raw.githubusercontent.com 上的 dist/*.user.js 与 @version 检测更新，
 // 所以每次改动前记得先在对应 build 脚本里递增 @version。
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BUILDS = ['build-fanqie-dark.mjs', 'build-zhihu-dark.mjs', 'build-fanyi-dark.mjs'];
-const DISTS = ['fanqie-dark.user.js', 'zhihu-dark.user.js', 'fanyi-dark.user.js'];
+const BUILDS = ['build-fanqie-dark.mjs', 'build-zhihu-dark.mjs', 'build-fanyi-dark.mjs', 'build-bili-dark.mjs'];
+const DISTS = ['fanqie-dark.user.js', 'zhihu-dark.user.js', 'fanyi-dark.user.js', 'bili-dark.user.js'];
 
 function run(file, args) {
   execFileSync(file, args, { cwd: ROOT, stdio: 'inherit' });

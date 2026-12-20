@@ -1,0 +1,37 @@
+/* 哔哩哔哩直播深色主题 · 语义配色路线（路线 C）
+   直播页自带 bili-theme 主题系统：lab-style=dark + cookie theme_style=dark + dark.css。
+   main.js 负责打开原生暗色，这里把站点语义色板覆盖为工作区统一深灰。 */
+html.bili-dark {
+  color-scheme: dark;
+  background: #202020;
+
+  /* 背景层级 */
+  --bg1: #202020;
+  --bg2: #2b2b2b;
+  --bg3: #333333;
+  --bg1_float: #2b2b2b;
+  --bg2_float: #333333;
+  --bg3_float: #3b3b3b;
+  --graph_bg_bright: #2b2b2b;
+  --graph_bg_thin: #2b2b2b;
+  --graph_bg_regular: #333333;
+  --graph_bg_thick: #3b3b3b;
+
+  /* 文字层级 */
+  --text1: #dfdfdf;
+  --text2: #b8b8b8;
+  --text3: #989898;
+  --text4: #7f7f7f;
+  --text_white: #dfdfdf;
+  --graph_white: #dfdfdf;
+  --graph_icon: #b8b8b8;
+
+  /* 描边 */
+  --line_light: #3a3a3a;
+  --line_regular: #454545;
+  --line_bold: #555555;
+}
+
+html.bili-dark ::selection { background: #3b6fd4; color: #fff; }
+html.bili-dark ::-webkit-scrollbar { background: #202020; }
+html.bili-dark ::-webkit-scrollbar-thumb { background: #4a4a4a; border-radius: 6px; }
