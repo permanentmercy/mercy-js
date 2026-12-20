@@ -35,23 +35,27 @@ function injectStyle() {
 // 百度翻译的 CSS 模块类名是哈希，背景图写在样式表里，无法用静态选择器命中。
 // 运行时扫一遍所有元素，把带 background-image 的节点打标，交给 CSS 做二次反色。
 let bgTimer = null;
-function markBackgroundImages() {
-  const root = document.body || document.documentElement;
-  if (!root) return;
+function markBackgroundImages(target) {
+  const roots = Array.isArray(target) ? target : [target || document.body || document.documentElement];
   try {
-    const all = root.querySelectorAll('*');
-    for (const el of all) {
-      if (el.classList.contains(BG_CLASS)) continue;
-      let bg;
-      try { bg = getComputedStyle(el).backgroundImage; } catch (_) { continue; }
-      if (bg && bg !== 'none' && bg.indexOf('url(') !== -1) el.classList.add(BG_CLASS);
+    for (const root of roots) {
+      if (!root || !root.querySelectorAll) continue;
+      const all = [];
+      if (root.nodeType === 1) all.push(root);
+      all.push(...root.querySelectorAll('*'));
+      for (const el of all) {
+        if (el.classList.contains(BG_CLASS)) continue;
+        let bg;
+        try { bg = getComputedStyle(el).backgroundImage; } catch (_) { continue; }
+        if (bg && bg !== 'none' && bg.indexOf('url(') !== -1) el.classList.add(BG_CLASS);
+      }
     }
   } catch (_) {}
 }
 
-function scheduleBackgroundScan() {
+function scheduleBackgroundScan(target) {
   clearTimeout(bgTimer);
-  bgTimer = setTimeout(markBackgroundImages, 200);
+  bgTimer = setTimeout(() => markBackgroundImages(target), 200);
 }
 
 function apply(enabled) {
@@ -69,10 +73,18 @@ if (document.readyState === 'loading') {
   scheduleBackgroundScan();
 }
 
-new MutationObserver(() => {
+new MutationObserver((records) => {
   if (enabled && !document.documentElement.classList.contains(CLS)) apply(true);
   if (!document.getElementById(STYLE_ID)) injectStyle();
-  if (enabled) scheduleBackgroundScan();
+  if (enabled) {
+    const added = [];
+    for (const r of records) {
+      for (const n of r.addedNodes) {
+        if (n.nodeType === 1) added.push(n);
+      }
+    }
+    if (added.length) scheduleBackgroundScan(added);
+  }
 }).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ['class', 'style'],

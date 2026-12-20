@@ -12,6 +12,7 @@ const TARGETS = [
   { name: 'zhihu-dark', src: 'src/zhihu-dark', build: 'scripts/build-zhihu-dark.mjs' },
   { name: 'fanyi-dark', src: 'src/fanyi-dark', build: 'scripts/build-fanyi-dark.mjs' },
   { name: 'bili-dark', src: 'src/bili-dark', build: 'scripts/build-bili-dark.mjs' },
+  { name: 'douyu-cleaner', src: 'src/douyu-cleaner', build: 'scripts/build-douyu-cleaner.mjs' },
 ];
 
 function stamp() { return new Date().toTimeString().slice(0, 8); }

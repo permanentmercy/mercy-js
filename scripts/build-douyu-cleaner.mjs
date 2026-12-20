@@ -9,9 +9,11 @@ const DIST_FILE = path.resolve(SCRIPT_DIR, '../dist/douyu-cleaner.user.js');
 const USERSCRIPT_HEADER = `// ==UserScript==
 // @name         斗鱼直播极致净化 (Douyu Cleaner)
 // @namespace    https://douyu.com/
-// @version      1.2.2
+// @version      1.2.3
 // @description  屏蔽斗鱼直播间所有广告、活动横幅、皮肤、进场/礼物特效、充值推广；等比扩展宽屏画面并消除底部灰条；精简视频弹幕；保留右侧聊天栏及emoji表情；极简首页仅保留居中搜索栏。
 // @author       Antigravity
+// @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyu-cleaner.user.js
+// @downloadURL   https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyu-cleaner.user.js
 // @match        https://www.douyu.com/*
 // @match        https://douyu.com/*
 // @run-at       document-start
