@@ -20,7 +20,7 @@ description: >-
 | **A. 整站反色** | 站点类名是哈希、页面多、要一次性全覆盖 | 用 `resources/dark-invert.css`，`filter` 配方见第 5 节 |
 | **B. 局部反色** | 只有阅读区/正文需要暗色，工具栏保持原样 | 把同一组 `filter` 施加到容器而非 `html`，容器外不受影响 |
 | **C. 语义配色** | 站点类名稳定或自带暗色模式（如知乎 `html[data-theme=dark]`、番茄 `muye-data-theme=dark`） | 不用 `filter`，强制站点暗色属性并覆盖语义变量，见 `references/dark-palette.md` |
-| **D. Dark Reader 引擎**（取代 A 的默认选择） | 站点没有原生暗色/语义变量，又要求 Dark Reader 级文字清晰度 | `@require` 开源 `darkreader`，调用 `DarkReader.enable(...)`，见第 5b 节，模板 `resources/darkreader-main.template.js` |
+| **D. Dark Reader 引擎**（取代 A 的默认选择） | 站点没有原生暗色/语义变量，又要求 Dark Reader 级文字清晰度 | 构建时内联 `vendor/darkreader.min.js`，调用 `DarkReader.enable(...)`，见第 5 节，模板 `resources/darkreader-main.template.js` |
 
 不要为了「更黑」去调 `brightness()` —— 对黑色无效。要抬升暗部必须用 `contrast()`。
 
@@ -72,7 +72,6 @@ public/<site>-dark/vN/plan.md, result.md
 // @version      <major>.<minor>.<patch>
 // @description  为<站点>网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
-// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js   <!-- 仅路线 D -->
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js
 // @downloadURL   https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js
 // @match        https://<site>/*
@@ -105,10 +104,12 @@ public/<site>-dark/vN/plan.md, result.md
 `resources/darkreader-main.template.js`（复制到 `src/<site>-dark/main.js`，直接替换
 `__PREFIX__` 前缀；构建脚本用 `mainJs.replace('__PREFIX__', () => JSON.stringify(PREFIX))`）。
 
-- Header 必须加：
-  `// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js`
-  （开源 MIT，~112KB；首次安装/更新脚本时由油猴下载并缓存；**固定版本号**，不要用 `@latest`）。
-- Header 还必须加 `// @grant GM_xmlhttpRequest` 与 `// @connect *`：Dynamic 引擎要读站点跨域 CDN 的样式表，
+- **引擎内联，不用 `@require`**：仓库 `vendor/darkreader.min.js`（Dark Reader v4.9.135，MIT，~112KB）由构建脚本
+  拼进每个脚本的 IIFE 里（`const out = [..., LIC, DARKREADER, body, ...]`）。
+  原因：`@require` 要装脚本时联网从 jsDelivr 下载，国内/公司网络下常失败，用户装完就「完全没效果」且很难排查；
+  内联后脚本 100% 自包含，离线也能装。更新引擎时替换 vendor 文件并升版本。
+  Header **不要**再写 `@require darkreader...`（否则重复加载）；`vendor/darkreader.LICENSE.txt` 随仓库保留。
+- Header 必须加 `// @grant GM_xmlhttpRequest` 与 `// @connect *`：Dynamic 引擎要读站点跨域 CDN 的样式表，
   普通 `fetch` 会被 CORS 拦截（CSDN 的 CSS 全在 csdnimg.cn → 不桥接时读不到样式，页面只改了一点点）。
   在 `main.js` 里实现 `gmFetch(url)`（GM_xmlhttpRequest `responseType:'arraybuffer'`，返回带
   `text()/blob()/arrayBuffer()` 的伪 Response），并在 `enable` 前调用
@@ -129,10 +130,10 @@ public/<site>-dark/vN/plan.md, result.md
 - 不再需要 `styles/dark.css`、`MutationObserver`、背景图扫描或 `-webkit-text-stroke`：
   Dynamic 引擎直接改写颜色并保留浏览器原生的次像素抗锯齿（文字清晰度、厚度与 Dark Reader 一致）。
    `textStroke: 0` 就是 Dark Reader 默认设置；想要更粗可调 0.1–0.3。
-- 脚本体积很小（~3KB + @require 依赖）；不要自己内联 darkreader 源码。
+- 脚本体积约 116KB（其中 112KB 是内联引擎）；这是预期值。
 - 本地开发/构建流程不变（watch-userscripts.mjs + 油猴从硬盘跟踪更改）。
-- 需要 **额外 @require 权限/网络**：首次装完若显示没有变暗，检查油猴是否成功下载了 jsDelivr 上的依赖，
-  或者在脚本编辑器里点「重新安装 / 更新」。
+- 装完没变暗时：先确认版本 ≥ 1.2.0（有内联引擎的版本）、暴力猴/Chrome「允许用户脚本」开关已开
+  （见 pitfalls 7.3）、页面是否在 @match 范围内；仍不行就查控制台日志。
 
 ### 5b. 旧配方：整站反色（已不推荐，仅备查）
 
@@ -174,7 +175,8 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 1. `node scripts/build-<site>-dark.mjs` → `node --check dist/<site>-dark.user.js`（必须退出码 0）。
 2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #202020、正文落在 #dfdfdf（语义路线）
    或 #f0f0f0（整站反色路线）。
-   **路线 D** 加一条：dist 头部必须有 `@require ...darkreader@4.9.135/darkreader.min.js`，
+    **路线 D** 加一条：dist 不含 `@require` 行，但包含内联的 DarkReader（`DarkReader={` / `Dark Reader v4.9.135`）、
+   `@grant GM_xmlhttpRequest`、`@connect *`、`gmFetch`、`setFetchMethod`、`domWatcher`，
    正文包含 `DarkReader` / `engine.enable(DR_THEME)` 调用，且 `DR_THEME.darkSchemeBackgroundColor === '#202020'`、
    `darkSchemeTextColor === '#dfdfdf'`；可用 `vm` 打桩 `DarkReader` 验证 enable/disable/菜单切换。
 3. 在线验证（有 DevTools MCP 时）：截图前后对比；检查封面/图片颜色、滚动条、选中文字、

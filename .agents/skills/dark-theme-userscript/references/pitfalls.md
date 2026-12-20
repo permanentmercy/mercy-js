@@ -38,7 +38,7 @@
   在 Windows 上还可能让字更细。
 - 要**根治**（恢复次像素抗锯齿）只能不用整页 filter：站点原生暗色/语义变量，或引入开源 `darkreader`
   npm 包的 Dynamic 引擎（`DarkReader.enable({darkSchemeBackgroundColor:'#202020', darkSchemeTextColor:'#dfdfdf'})`）。
-- **最终决定**：原 7 个反色脚本已迁移到路线 D（Dark Reader 引擎，`@require darkreader@4.9.135`），
+- **最终决定**：原 7 个反色脚本已迁移到路线 D（Dark Reader 引擎，构建时内联 `vendor/darkreader.min.js`，v4.9.135），
   模板 `resources/darkreader-main.template.js`；新站点没有原生暗色时默认走这条路，
   不要再写整站 `filter` + text-stroke 的旧方案。
 
@@ -163,3 +163,11 @@
 - 开关打开后实测（VM 2.50.0 + CFT 159，线上 CSDN 文章）：`data-darkreader-mode=dynamic`、56 个
   `style.darkreader`、正文变暗，证明 1.1.1 的 GM_xmlhttpRequest 桥与 domWatcher 在暴力猴同样有效。
 - 结论：暴力猴用户报「完全没效果」时，先让其确认「允许用户脚本」开关和脚本版本，再怀疑脚本本身。
+
+### 7.4 `@require` 引擎改为内联（避免下载失败）
+
+- 最初路线 D 用 `@require https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js` 加载引擎。
+  该地址在国内经常不可达/不稳定，@require 下载失败时脚本仍显示已安装但没有任何效果，非常难排查。
+- 最终改为：把压缩后的引擎放 `vendor/darkreader.min.js`（MIT，加 `vendor/darkreader.LICENSE.txt`），
+  构建脚本把引擎代码拼进 IIFE 开头，Header 不再写 `@require`。脚本 ~116KB，100% 自包含。
+- 升级引擎：替换 vendor 文件、更新 `LIC` 注释里的版本号、升各脚本 `@version`。

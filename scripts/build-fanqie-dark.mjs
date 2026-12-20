@@ -9,10 +9,9 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         番茄小说深色主题 (Fanqie Dark)
 // @namespace    https://fanqienovel.com/
-// @version      1.3.1
+// @version      1.4.0
 // @description  为番茄小说网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
-// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
 // @downloadURL   ${GITHUB_RAW}/${MODULE}.user.js
 // @match        https://fanqienovel.com/*
@@ -31,6 +30,7 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, '..');
 const SRC_DIR = path.join(ROOT, 'src', MODULE);
 const DIST_FILE = path.join(ROOT, 'dist', MODULE + '.user.js');
+const DARKREADER = await fs.readFile(path.join(ROOT, 'vendor/darkreader.min.js'), 'utf8');
 const CLS = PREFIX + '-dark';
 
 const [mainJs, readerCss] = await Promise.all([
@@ -41,7 +41,8 @@ const [mainJs, readerCss] = await Promise.all([
 const body = mainJs
   .replace('__STYLE_READER__', () => JSON.stringify(readerCss))
   .replace('__PREFIX__', () => JSON.stringify(PREFIX));
-const out = [HEADER, '(function () {', "  'use strict';", body, '})();', ''].join('\n');
+const LIC = '/* Dark Reader v4.9.135 (MIT) — https://github.com/darkreader/darkreader — see vendor/darkreader.LICENSE.txt */';
+const out = [HEADER, '(function () {', "  'use strict';", LIC, DARKREADER, body, '})();', ''].join('\n');
 
 await fs.mkdir(path.dirname(DIST_FILE), { recursive: true });
 await fs.writeFile(DIST_FILE, out, 'utf8');

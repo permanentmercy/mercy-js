@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 // 掘金（juejin-dark）走原生语义路线，由它自己的源码维护，不由本脚本生成。
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist';
-const DARKREADER_URL = 'https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js';
 const TEMPLATE = path.join(ROOT, '.agents/skills/dark-theme-userscript/resources/darkreader-main.template.js');
 
 const SITES = [
@@ -56,7 +55,6 @@ for (const site of SITES) {
     `// @version      ${version}`,
     `// @description  ${site.desc}`,
     '// @author       Antigravity',
-    `// @require      ${DARKREADER_URL}`,
     `// @updateURL     ${GITHUB_RAW}/${site.module}.user.js`,
     `// @downloadURL   ${GITHUB_RAW}/${site.module}.user.js`,
     ...site.matches.map((m) => `// @match        ${m}`),
@@ -85,7 +83,9 @@ const DIST_FILE = path.join(ROOT, 'dist', MODULE + '.user.js');
 
 const mainJs = await fs.readFile(path.join(SRC_DIR, 'main.js'), 'utf8');
 const body = mainJs.replace('__PREFIX__', () => JSON.stringify(PREFIX));
-const out = [HEADER, '(function () {', "  'use strict';", body, '})();', ''].join('\\n');
+const DARKREADER = await fs.readFile(path.join(ROOT, 'vendor/darkreader.min.js'), 'utf8');
+const LIC = '/* Dark Reader v4.9.135 (MIT) — https://github.com/darkreader/darkreader */';
+const out = [HEADER, '(function () {', "  'use strict';", LIC, DARKREADER, body, '})();', ''].join('\\n');
 await fs.mkdir(path.dirname(DIST_FILE), { recursive: true });
 await fs.writeFile(DIST_FILE, out, 'utf8');
 console.log(\`Built dist/\${MODULE}.user.js successfully.\`);

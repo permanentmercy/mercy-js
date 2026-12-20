@@ -87,7 +87,7 @@ Dark Reader 官方总结了纯 CSS filter 反色方案的固有问题：
 
 ## 6. 对本 skill 的直接影响
 
-1. 选路线时先检查站点原生暗色（路线 C），不要默认上反色；没有原生暗色则用路线 D（`@require darkreader`）。
+1. 选路线时先检查站点原生暗色（路线 C），不要默认上反色；没有原生暗色则用路线 D（内联 `vendor/darkreader.min.js`）。
 2. 每个暗色脚本都加 `color-scheme: dark`；需要跟随系统时用 `prefers-color-scheme`。
 3. 不要用 `@require file://` 做实时同步；本地开发用「从硬盘跟踪更改」。
 4. 构建头部严格按 metadata 规范，避免 ScriptCat/Violentmonkey 安装失败。

@@ -1,5 +1,5 @@
 /* 番茄小说深色主题 · Dark Reader Dynamic 引擎路线（skill 路线 D）
-   由 @require 引入开源 darkreader（MIT），改写页面颜色而非套整页滤镜，
+   构建时内联 vendor/darkreader.min.js（MIT），改写页面颜色而非套整页滤镜，
    保留 Chromium 次像素抗锯齿，文字清晰度与 Dark Reader 扩展一致。
    阅读页排版仍由 reader.css 提供（只依赖 html.fq-dark 作用域，不涉及反色）。 */
 const STYLE_READER = __STYLE_READER__;
@@ -104,7 +104,7 @@ function apply(flag) {
   ensureClassWatcher();
   const engine = getEngine();
   if (!engine) {
-    console.warn('[' + PREFIX + '-dark] DarkReader 引擎未加载：请联网后重新安装/更新脚本以下载 @require 依赖。');
+    console.warn('[' + PREFIX + '-dark] 内置 DarkReader 引擎未加载，请更新脚本或反馈。');
     return;
   }
   if (domWatcher) { domWatcher.disconnect(); domWatcher = null; }
