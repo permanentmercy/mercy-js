@@ -148,3 +148,18 @@
 - 解决：enable 前检查 `document.documentElement` 是否存在；不存在则 `new MutationObserver(...).observe(document,{childList:true})`，
   等根节点出现后再 `enable`（模板 domWatcher 逻辑）。fanqie 的 reader.css 注入和 `classList` 访问同样要先判空。
 - 注意：`document.head` 还没有时 DarkReader 自己会处理（会有 headObserver）；不需要自己等 head。
+
+### 7.3 Violentmonkey（暴力猴）MV3 + Chrome 138+：必须手动允许「用户脚本」
+
+- 现象：在暴力猴装好脚本、版本正确，但打开 CSDN 页面完全没反应，控制台也没有任何脚本日志
+  （页面里既没有 `data-darkreader-mode` 也没有 darkreader `<style>`）。
+- 根因：Violentmonkey 2.50.0 MV3 用 `chrome.userScripts` API 注入脚本；Chrome 138+ 默认关闭，
+  需要在 `chrome://extensions` → 暴力猴 → 详情 → 打开「**允许用户脚本**（Allow User Scripts）」，
+  然后重载扩展/重启浏览器。开关没开时所有用户脚本都不会注入（VM 的 dashboard 会有提示）。
+- 自动化验证：Chrome for Testing 支持 `--load-extension`（品牌版 Chrome 158 已忽略该参数）；
+  用 Chrome for Testing + `Violentmonkey-mv3-v2.50.0.zip`，访问 `chrome://extensions` 页面上下文执行
+  `chrome.developerPrivate.updateExtensionConfiguration({extensionId, userScriptsAccess:true})`，
+  **重启浏览器**后再装脚本。直接 `developerPrivate.reload` 后 VM 可能不再拦截 `.user.js` 安装页。
+- 开关打开后实测（VM 2.50.0 + CFT 159，线上 CSDN 文章）：`data-darkreader-mode=dynamic`、56 个
+  `style.darkreader`、正文变暗，证明 1.1.1 的 GM_xmlhttpRequest 桥与 domWatcher 在暴力猴同样有效。
+- 结论：暴力猴用户报「完全没效果」时，先让其确认「允许用户脚本」开关和脚本版本，再怀疑脚本本身。
