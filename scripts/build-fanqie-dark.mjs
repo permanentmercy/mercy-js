@@ -9,9 +9,10 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         番茄小说深色主题 (Fanqie Dark)
 // @namespace    https://fanqienovel.com/
-// @version      1.2.3
+// @version      1.3.0
 // @description  为番茄小说网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
+// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
 // @downloadURL   ${GITHUB_RAW}/${MODULE}.user.js
 // @match        https://fanqienovel.com/*
@@ -30,15 +31,12 @@ const SRC_DIR = path.join(ROOT, 'src', MODULE);
 const DIST_FILE = path.join(ROOT, 'dist', MODULE + '.user.js');
 const CLS = PREFIX + '-dark';
 
-const [mainJs, cssRaw, readerCss] = await Promise.all([
+const [mainJs, readerCss] = await Promise.all([
   fs.readFile(path.join(SRC_DIR, 'main.js'), 'utf8'),
-  fs.readFile(path.join(SRC_DIR, 'styles/dark.css'), 'utf8'),
   fs.readFile(path.join(SRC_DIR, 'styles/reader.css'), 'utf8'),
 ]);
 
-const css = cssRaw.replace(/__CLS__/g, CLS);
 const body = mainJs
-  .replace('__STYLE_DARK__', () => JSON.stringify(css))
   .replace('__STYLE_READER__', () => JSON.stringify(readerCss))
   .replace('__PREFIX__', () => JSON.stringify(PREFIX));
 const out = [HEADER, '(function () {', "  'use strict';", body, '})();', ''].join('\n');

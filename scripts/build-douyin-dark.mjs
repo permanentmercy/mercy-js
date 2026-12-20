@@ -8,9 +8,10 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         抖音深色主题 (Douyin Dark)
 // @namespace    https://douyin.com/
-// @version      1.0.2
+// @version      1.1.0
 // @description  为抖音网页版提供柔和深灰暗色主题（避免纯黑刺眼），视频/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
+// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
 // @downloadURL   ${GITHUB_RAW}/${MODULE}.user.js
 // @match        https://www.douyin.com/*
@@ -27,14 +28,8 @@ const ROOT = path.resolve(SCRIPT_DIR, '..');
 const SRC_DIR = path.join(ROOT, 'src', MODULE);
 const DIST_FILE = path.join(ROOT, 'dist', MODULE + '.user.js');
 
-const [mainJs, cssRaw] = await Promise.all([
-  fs.readFile(path.join(SRC_DIR, 'main.js'), 'utf8'),
-  fs.readFile(path.join(SRC_DIR, 'styles/dark.css'), 'utf8'),
-]);
-const css = cssRaw.replace(/__CLS__/g, PREFIX + '-dark');
-const body = mainJs
-  .replace('__STYLE_DARK__', () => JSON.stringify(css))
-  .replace('__PREFIX__', () => JSON.stringify(PREFIX));
+const mainJs = await fs.readFile(path.join(SRC_DIR, 'main.js'), 'utf8');
+const body = mainJs.replace('__PREFIX__', () => JSON.stringify(PREFIX));
 const out = [HEADER, '(function () {', "  'use strict';", body, '})();', ''].join('\n');
 await fs.mkdir(path.dirname(DIST_FILE), { recursive: true });
 await fs.writeFile(DIST_FILE, out, 'utf8');

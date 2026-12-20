@@ -1,9 +1,10 @@
 // ==UserScript==
 // @name         百度贴吧深色主题 (Tieba Dark)
 // @namespace    https://tieba.baidu.com/
-// @version      1.0.2
+// @version      1.1.0
 // @description  为百度贴吧网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/头像保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
+// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/tieba-dark.user.js
 // @downloadURL   https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/tieba-dark.user.js
 // @match        https://tieba.baidu.com/*
@@ -15,12 +16,23 @@
 
 (function () {
   'use strict';
-const STYLE_DARK = "/* tb 深色主题 · 整站反色路线（skill 路线 A）\n   滤镜成对（逆运算顺序相反）：\n     invert → contrast(0.7647) → brightness(1.0667)\n     brightness(0.9375) → contrast(1.3077) → hue-rotate → invert\n   页面底色 ≈ #202020，正文 ≈ #f0f0f0，不是刺眼纯黑。 */\nhtml.tb-dark {\n  background: #fff !important;\n  filter: invert(1) hue-rotate(180deg) contrast(0.7647) brightness(1.0667) !important;\n  color-scheme: dark;\n  -webkit-text-stroke: 0.3px currentColor;\n}\nhtml.tb-dark body,\nhtml.tb-dark #root {\n  background-color: #fff !important;\n}\nhtml.tb-dark img,\nhtml.tb-dark video,\nhtml.tb-dark canvas,\nhtml.tb-dark picture,\nhtml.tb-dark iframe,\nhtml.tb-dark [style*=\"background-image\"],\nhtml.tb-dark .tb-bgimg {\n  filter: brightness(0.9375) contrast(1.3077) hue-rotate(180deg) invert(1) !important;\n}\nhtml.tb-dark [style*=\"background-image\"] img,\nhtml.tb-dark [style*=\"background-image\"] video,\nhtml.tb-dark .tb-bgimg img,\nhtml.tb-dark .tb-bgimg video,\nhtml.tb-dark .tb-bgimg .tb-bgimg {\n  filter: none !important;\n}\nhtml.tb-dark ::-webkit-scrollbar { background: #fff; }\nhtml.tb-dark ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }\nhtml.tb-dark ::selection { background: #3b6fd4; color: #fff; }\n";
-const PREFIX = 'tb';
+/* Dark Reader Dynamic 引擎路线（skill 路线 D）
+   由 @require 引入开源 darkreader（MIT）——改写页面颜色而不是套整页滤镜，
+   保留 Chromium 次像素抗锯齿，文字清晰度与 Dark Reader 扩展的 Dynamic 模式一致。 */
+const PREFIX = "tb";
 const KEY = PREFIX + '_dark_enabled';
-const CLS = PREFIX + '-dark';
-const STYLE_ID = PREFIX + '-dark-style';
-const BG_CLASS = PREFIX + '-bgimg';
+
+// 与工作区统一色板一致：#202020 底 / #dfdfdf 正文 / 不额外描边
+const DR_THEME = {
+  brightness: 100,
+  contrast: 100,
+  grayscale: 0,
+  sepia: 0,
+  useFont: false,
+  textStroke: 0,
+  darkSchemeBackgroundColor: '#202020',
+  darkSchemeTextColor: '#dfdfdf',
+};
 
 function getStored(key, fallback) {
   if (typeof GM_getValue === 'function') {
@@ -31,68 +43,40 @@ function getStored(key, fallback) {
     return raw === null ? fallback : JSON.parse(raw);
   } catch (_) { return fallback; }
 }
+
 function setStored(key, value) {
   if (typeof GM_setValue === 'function') {
     try { GM_setValue(key, value); return; } catch (_) {}
   }
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
 }
-function injectStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = STYLE_ID;
-  el.textContent = STYLE_DARK;
-  (document.head || document.documentElement).appendChild(el);
-}
 
-// 哈希类名站点的背景图写在样式表里，运行时扫描并打标做二次反色。
-let bgTimer = null;
-function markBackgroundImages(target) {
-  const roots = Array.isArray(target) ? target : [target || document.body || document.documentElement];
+function getEngine() {
+  if (typeof DarkReader !== 'undefined' && DarkReader && typeof DarkReader.enable === 'function') return DarkReader;
   try {
-    for (const root of roots) {
-      if (!root || !root.querySelectorAll) continue;
-      const all = [];
-      if (root.nodeType === 1) all.push(root);
-      all.push(...root.querySelectorAll('*'));
-      for (const el of all) {
-        if (el.classList.contains(BG_CLASS)) continue;
-        let bg;
-        try { bg = getComputedStyle(el).backgroundImage; } catch (_) { continue; }
-        if (bg && bg !== 'none' && bg.indexOf('url(') !== -1) el.classList.add(BG_CLASS);
-      }
-    }
+    if (typeof window !== 'undefined' && window.DarkReader && typeof window.DarkReader.enable === 'function') return window.DarkReader;
   } catch (_) {}
-}
-function scheduleBackgroundScan(target) {
-  clearTimeout(bgTimer);
-  bgTimer = setTimeout(() => markBackgroundImages(target), 200);
-}
-
-function apply(enabled) {
-  injectStyle();
-  document.documentElement.classList.toggle(CLS, enabled);
-  if (enabled) scheduleBackgroundScan();
+  return null;
 }
 
 let enabled = getStored(KEY, true);
-apply(enabled);
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => { if (enabled) scheduleBackgroundScan(); });
-} else {
-  scheduleBackgroundScan();
-}
-new MutationObserver((records) => {
-  if (enabled && !document.documentElement.classList.contains(CLS)) apply(true);
-  if (!document.getElementById(STYLE_ID)) injectStyle();
-  if (enabled) {
-    const added = [];
-    for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) added.push(n);
-    if (added.length) scheduleBackgroundScan(added);
+
+function apply(flag) {
+  const engine = getEngine();
+  if (!engine) {
+    console.warn('[' + PREFIX + '-dark] DarkReader 引擎未加载：请联网后重新安装/更新脚本以下载 @require 依赖。');
+    return;
   }
-}).observe(document.documentElement, {
-  attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true,
-});
+  try {
+    if (flag) engine.enable(DR_THEME);
+    else engine.disable();
+  } catch (err) {
+    console.warn('[' + PREFIX + '-dark] DarkReader 调用失败', err);
+  }
+}
+
+apply(enabled);
+
 try {
   if (typeof GM_registerMenuCommand === 'function') {
     GM_registerMenuCommand('切换深色主题 (开/关)', () => {

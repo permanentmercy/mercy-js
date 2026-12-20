@@ -3,7 +3,7 @@ name: dark-theme-userscript
 description: >-
   Use when the user asks to create, fix, tune or unify a dark/night/black-theme Tampermonkey
   userscript for any website (e.g. "番茄小说黑色主题太黑了", "做一个深色模式油猴脚本",
-  "统一暗色风格"). Provides the shared palette, three implementation routes, file/header
+  "统一暗色风格"). Provides the shared palette, four implementation routes, file/header
   conventions, build templates and a verification checklist so every dark-theme script in this
   workspace looks and behaves the same.
 ---
@@ -20,14 +20,18 @@ description: >-
 | **A. 整站反色** | 站点类名是哈希、页面多、要一次性全覆盖 | 用 `resources/dark-invert.css`，`filter` 配方见第 5 节 |
 | **B. 局部反色** | 只有阅读区/正文需要暗色，工具栏保持原样 | 把同一组 `filter` 施加到容器而非 `html`，容器外不受影响 |
 | **C. 语义配色** | 站点类名稳定或自带暗色模式（如知乎 `html[data-theme=dark]`、番茄 `muye-data-theme=dark`） | 不用 `filter`，强制站点暗色属性并覆盖语义变量，见 `references/dark-palette.md` |
+| **D. Dark Reader 引擎**（取代 A 的默认选择） | 站点没有原生暗色/语义变量，又要求 Dark Reader 级文字清晰度 | `@require` 开源 `darkreader`，调用 `DarkReader.enable(...)`，见第 5b 节，模板 `resources/darkreader-main.template.js` |
 
 不要为了「更黑」去调 `brightness()` —— 对黑色无效。要抬升暗部必须用 `contrast()`。
 
 选路线前先抓一次线上 HTML/CSS，确认是否存在原生暗色属性与语义变量；有的话优先路线 C，
 因为图片、fixed 定位、输入框都不会被滤镜影响。参考实现：`src/zhihu-dark/`。
 
-路线优先级有外部依据：Dark Reader 官方总结了 CSS filter 反色的固有问题（深色区域变白、
-滚动变卡、文字模糊、弹层消失、颜色发灰）。详见 [references/external-research.md](./references/external-research.md)。
+**路线优先级：C（原生语义）> D（Dark Reader 引擎）> B（局部反色）> A（整站反色，已不推荐）。**
+Dark Reader 官方总结了 CSS filter 反色的固有问题（深色区域变白、滚动变卡、文字模糊、弹层消失、
+颜色发灰），而且根元素 `filter` 会让 Chromium 关闭次像素抗锯齿（字变细）。因此本工作区原先走 A 的
+7 个脚本（fanqie-dark、fanyi-dark、bili-main-dark、weibo-dark、tieba-dark、csdn-dark、douyin-dark）
+已统一迁移到路线 D。详见 [references/external-research.md](./references/external-research.md)。
 
 **全面覆盖的关键**：很多站点（如知乎）SSR 只输出 `data-theme="light"`，真正的主题状态存在
 cookie / localStorage / React 状态里，CSS-in-JS（Emotion/styled-components）会按 JS 状态生成
@@ -37,8 +41,9 @@ cookie / localStorage / React 状态里，CSS-in-JS（Emotion/styled-components�
 
 ## 1. 统一配色（强制）
 
-页面底色 **#202020**、卡片 #2b2b2b、浮层 #333333、正文 #dfdfdf（整站反色路线因滤镜损失锐度，
-实测等效正文要提到约 **#f0f0f0**，见第 5 节）、次要文字 #b8b8b8、描边 #3a3a3a。
+页面底色 **#202020**、卡片 #2b2b2b、浮层 #333333、正文 #dfdfdf、次要文字 #b8b8b8、描边 #3a3a3a。
+（路线 D 通过 `darkSchemeBackgroundColor` / `darkSchemeTextColor` 对应底/正文；旧整站反色路线已弃用，
+它因滤镜损失锐度需要把正文提到 `#f0f0f0` 并加 `-webkit-text-stroke`，见第 5 节备注。）
 **禁止把页面底色做成纯黑 #000**（用户反馈「太黑了」的根因）。完整色板与反色源值换算见
 `references/dark-palette.md`。
 
@@ -46,8 +51,8 @@ cookie / localStorage / React 状态里，CSS-in-JS（Emotion/styled-components�
 
 ```
 src/<site>-dark/
-  main.js              # 唯一逻辑入口，占位符 __STYLE_DARK__ / __PREFIX__
-  styles/dark.css      # 唯一 CSS；要拆分时 main.js 加 __STYLE_X__ 并改构建脚本
+  main.js              # 路线 D 只需 main.js（来自 resources/darkreader-main.template.js），占位符 __PREFIX__
+  styles/dark.css      # 路线 C/A 用；D 路线已不需要（fanqie 另保留 reader.css 排版）
 scripts/build-<site>-dark.mjs   # 从 resources/build-dark-userscript.mjs 复制，只改顶部配置
 dist/<site>-dark.user.js        # 生成物，禁止手改
 public/<site>-dark/vN/plan.md, result.md
@@ -67,6 +72,7 @@ public/<site>-dark/vN/plan.md, result.md
 // @version      <major>.<minor>.<patch>
 // @description  为<站点>网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
+// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js   <!-- 仅路线 D -->
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js
 // @downloadURL   https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/<module>.user.js
 // @match        https://<site>/*
@@ -88,10 +94,42 @@ public/<site>-dark/vN/plan.md, result.md
 - 菜单命令固定文案：`切换深色主题 (开/关)`，状态持久化。
 - metadata 块必须放在文件最开头，每行 `//` 后**恰好一个空格**，兼容 ScriptCat/Violentmonkey；
   `@version` 不写就不会自动更新。详见 `references/external-research.md` 第 3、4 节。
-- 加 `color-scheme: dark`（让浏览器自动处理滚动条/表单控件/UA UI）；需要跟随系统时用
-  `@media (prefers-color-scheme: dark)` 或 `matchMedia`。
+- 路线 C/A 加 `color-scheme: dark`（让浏览器自动处理滚动条/表单控件/UA UI）；
+  路线 D 由 DarkReader 引擎处理。
+- 路线 D 从 `resources/darkreader-main.template.js` 复制：读取存储 → `DarkReader.enable(DR_THEME)` /
+  `disable()`，菜单切换只改存储 + 调引擎；引擎缺失时 `console.warn` 提示重装（不要静默假装开了主题）。
 
-## 5. 反色滤镜配方（成对修改，关键）
+## 5. 路线 D：Dark Reader Dynamic 引擎（默认选择）
+
+没有原生暗色的站点一律先用这条，不要再默认整站反色。模板：
+`resources/darkreader-main.template.js`（复制到 `src/<site>-dark/main.js`，直接替换
+`__PREFIX__` 前缀；构建脚本用 `mainJs.replace('__PREFIX__', () => JSON.stringify(PREFIX))`）。
+
+- Header 必须加：
+  `// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js`
+  （开源 MIT，~112KB；首次安装/更新脚本时由油猴下载并缓存；**固定版本号**，不要用 `@latest`）。
+- `main.js` 里 `DR_THEME` 固定用统一色板：
+  ```js
+  DarkReader.enable({
+    brightness: 100, contrast: 100, grayscale: 0, sepia: 0, useFont: false, textStroke: 0,
+    darkSchemeBackgroundColor: '#202020', darkSchemeTextColor: '#dfdfdf',
+  });
+  ```
+  关闭 = `DarkReader.disable()`。菜单「切换深色主题 (开/关)」只做「改存储 + 调引擎」。
+- 引擎引用兼容沙箱：优先 `typeof DarkReader !== 'undefined'`，再试 `window.DarkReader`；
+  取不到时 `console.warn`，不要抛错白屏。
+- 不再需要 `styles/dark.css`、`MutationObserver`、背景图扫描或 `-webkit-text-stroke`：
+  Dynamic 引擎直接改写颜色并保留浏览器原生的次像素抗锯齿（文字清晰度、厚度与 Dark Reader 一致）。
+  `textStroke: 0` 就是 Dark Reader 默认设置；想要更粗可调 0.1–0.3。
+- 脚本体积很小（~3KB + @require 依赖）；不要自己内联 darkreader 源码。
+- 本地开发/构建流程不变（watch-userscripts.mjs + 油猴从硬盘跟踪更改）。
+- 需要 **额外 @require 权限/网络**：首次装完若显示没有变暗，检查油猴是否成功下载了 jsDelivr 上的依赖，
+  或者在脚本编辑器里点「重新安装 / 更新」。
+
+### 5b. 旧配方：整站反色（已不推荐，仅备查）
+
+早期没有引擎时用 `filter` 反色；7 个脚本已迁到路线 D，下面的配方和 `resources/dark-invert.css`
+仅留给「无法 @require 外部依赖」的场景。
 
 ```css
 html.<prefix>-dark {
@@ -128,6 +166,9 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 1. `node scripts/build-<site>-dark.mjs` → `node --check dist/<site>-dark.user.js`（必须退出码 0）。
 2. 色值断言：用 `references/dark-palette.md` 的公式确认底色落在 #202020、正文落在 #dfdfdf（语义路线）
    或 #f0f0f0（整站反色路线）。
+   **路线 D** 加一条：dist 头部必须有 `@require ...darkreader@4.9.135/darkreader.min.js`，
+   正文包含 `DarkReader` / `engine.enable(DR_THEME)` 调用，且 `DR_THEME.darkSchemeBackgroundColor === '#202020'`、
+   `darkSchemeTextColor === '#dfdfdf'`；可用 `vm` 打桩 `DarkReader` 验证 enable/disable/菜单切换。
 3. 在线验证（有 DevTools MCP 时）：截图前后对比；检查封面/图片颜色、滚动条、选中文字、
    输入框、SPA 跳转后样式是否还在。没有浏览器连接时，在 `result.md` 如实注明未实测。
 4. 更新 `public/<site>-dark/vN/plan.md` + `result.md` 与 `public/plan.md` 版本索引。
@@ -145,6 +186,7 @@ html.<prefix>-dark [style*="background-image"] img, .book-cover img, ... {
 - 灰阶抗锯齿还会让字看起来更细 → 加 `-webkit-text-stroke: 0.3px currentColor;` 补笔画厚度。
   只靠亮度/对比度解决不了「变细」。如果用户要完全清除该问题，需要停止使用整页 filter，改用原生语义配色
   或把开源 `darkreader` 库（Dynamic 引擎）作为路由渲染（`@require` npm 包，支持 `textStroke` 等设置）。
+- **结论（用户已确认）**：反色路线已弃用；没有原生暗色的站点走路线 D（见第 5 节）。
 - CSS filter 在 0/255 截断，极暗/极亮像素最多压缩约 15 级（可接受）。
 - 嵌套媒体要 `filter: none`，否则重复反色；`filter` 加在 `html` 上会改变 `position: fixed` 的包含块。
 - 与 Dark Reader 冲突时让本脚本接管；不要隐藏 SVG sprite 节点。

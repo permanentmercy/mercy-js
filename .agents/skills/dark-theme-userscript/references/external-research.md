@@ -87,8 +87,15 @@ Dark Reader 官方总结了纯 CSS filter 反色方案的固有问题：
 
 ## 6. 对本 skill 的直接影响
 
-1. 选路线时先检查站点原生暗色（路线 C），不要默认上反色。
+1. 选路线时先检查站点原生暗色（路线 C），不要默认上反色；没有原生暗色则用路线 D（`@require darkreader`）。
 2. 每个暗色脚本都加 `color-scheme: dark`；需要跟随系统时用 `prefers-color-scheme`。
 3. 不要用 `@require file://` 做实时同步；本地开发用「从硬盘跟踪更改」。
 4. 构建头部严格按 metadata 规范，避免 ScriptCat/Violentmonkey 安装失败。
 5. 路线 A 的已知副作用要写进结果文档，方便后续定位问题。
+
+## 7. 落地：路线 D 模板
+
+用户确认「字体清晰度/厚度」问题后，原 7 个反色脚本已改用 `@require https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js`
+（MIT），并设置 `darkSchemeBackgroundColor:'#202020'`、`darkSchemeTextColor:'#dfdfdf'`、`textStroke:0`。
+模板见 `resources/darkreader-main.template.js`；API 为 `DarkReader.enable(theme)` / `DarkReader.disable()`。
+它走 Dynamic 引擎（改色不改滤镜），文字保持浏览器次像素抗锯齿，与 Dark Reader 扩展观感一致。

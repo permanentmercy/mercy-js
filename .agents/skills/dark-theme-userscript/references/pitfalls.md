@@ -38,6 +38,9 @@
   在 Windows 上还可能让字更细。
 - 要**根治**（恢复次像素抗锯齿）只能不用整页 filter：站点原生暗色/语义变量，或引入开源 `darkreader`
   npm 包的 Dynamic 引擎（`DarkReader.enable({darkSchemeBackgroundColor:'#202020', darkSchemeTextColor:'#dfdfdf'})`）。
+- **最终决定**：原 7 个反色脚本已迁移到路线 D（Dark Reader 引擎，`@require darkreader@4.9.135`），
+  模板 `resources/darkreader-main.template.js`；新站点没有原生暗色时默认走这条路，
+  不要再写整站 `filter` + text-stroke 的旧方案。
 
 ### 1.3 滤镜精度损失
 
