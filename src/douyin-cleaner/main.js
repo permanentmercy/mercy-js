@@ -28,16 +28,11 @@ apply();
 
 // 扫描逻辑（与 observer.js 一致，构建时内联）
 function scanAll(cfg) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
   function mark(el, reason) {
     if (el && el.nodeType === 1 && !el.hasAttribute(ATTR)) el.setAttribute(ATTR, reason || '1');
   }
-  function rect(el) {
-    const r = el.getBoundingClientRect();
-    return { x: r.x, y: r.y, w: r.width, h: r.height };
-  }
-  function inRight(el) { const r = rect(el); return r.w > 0 && r.x >= vw * 0.72; }
+  // 不按屏幕坐标判断：不同窗口宽度/全屏会让坐标阈值失效。
+  // 改用「文案 + 稳定 class/id + 最小合理容器」，避免依赖几何位置。
 
   // 底部礼物栏
   if (cfg.hideGiftBar) {
@@ -50,10 +45,10 @@ function scanAll(cfg) {
         while (b.parentElement && !a.contains(b.parentElement)) b = b.parentElement;
         common = a;
       }
+      // 向上找包含最多礼物项的最小祖先（礼物栏整条），不靠坐标
       let bar = common;
       for (let p = bar; p && p !== document.body; p = p.parentElement) {
-        const r = rect(p);
-        if (r.w > vw * 0.4 && r.y > vh * 0.75 && r.h < vh * 0.3) bar = p;
+        if (p.querySelectorAll('.gift_item_gift_bar, [class*="gift_item_gift_bar"]').length >= items.length) bar = p;
       }
       mark(bar, 'gift-bar');
       // 兜底：逐个礼物项也打标，祖先找不到时照样隐藏
@@ -63,8 +58,7 @@ function scanAll(cfg) {
     document.querySelectorAll('button, div, span').forEach((e) => {
       const t = (e.textContent || '').trim();
       if (t === '充值' || t === '做任务得奖励' || t === '更多') {
-        const r = rect(e);
-        if (r.y > vh * 0.8 && r.w < 200 && r.h < 120) mark(e, 'gift-bar');
+        mark(e, 'gift-bar');
       }
     });
   }
@@ -74,8 +68,8 @@ function scanAll(cfg) {
     document.querySelectorAll('div, span').forEach((e) => {
       const t = (e.textContent || '').trim();
       if (t.indexOf('人气榜') === -1 && t.indexOf('小时榜') === -1) return;
-      const r = rect(e);
-      if (inRight(e) && r.y < 70 && r.w > 0 && r.w < 400 && r.h < 120) mark(e, 'popularity');
+      // 只标记文本较短的元素（榜单条目本身），不标记包含整页的超大父容器
+      if (t.length <= 40) mark(e, 'popularity');
     });
   }
 
@@ -84,8 +78,8 @@ function scanAll(cfg) {
     document.querySelectorAll('div').forEach((e) => {
       const t = (e.textContent || '').trim();
       if (t.indexOf('在线观众') === -1 && t.indexOf('贡献用户') === -1 && t.indexOf('高等级用户') === -1) return;
-      const r = rect(e);
-      if (inRight(e) && r.y < 260 && r.h < 300 && r.w > 100) mark(e, 'audience-rank');
+      // 榜单块文本长度有限（含几个用户名），聊天区整段文本会很长，以此区分
+      if (t.length <= 200) mark(e, 'audience-rank');
     });
   }
 
@@ -95,9 +89,7 @@ function scanAll(cfg) {
       const t = (e.textContent || '').trim();
       const isGift = /送[^\s]{1,12}\s*[x×]\s*\d+/.test(t) || /加入了直播间/.test(t);
       if (!isGift) return;
-      const r = rect(e);
-      if (r.w <= 0 || r.h <= 0) return;
-      if (r.h < 120 && r.w < 500) mark(e, 'gift-effect');
+      if (t.length <= 60) mark(e, 'gift-effect');
     });
   }
 }

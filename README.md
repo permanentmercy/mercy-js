@@ -17,7 +17,7 @@
 | CSDN深色主题 (`csdn-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/csdn-dark.user.js |
 | 抖音深色主题 (`douyin-dark`) | 1.2.2 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-dark.user.js |
 | 掘金深色主题 (`juejin-dark`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/juejin-dark.user.js |
-| 抖音直播净化 (`douyin-cleaner`) | 1.0.0 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-cleaner.user.js |
+| 抖音直播净化 (`douyin-cleaner`) |  | 1.0.1 | https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-cleaner.user.js |
 
 ## 安装与自动更新
 

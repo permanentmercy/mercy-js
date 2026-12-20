@@ -1,9 +1,6 @@
-/* 抖音直播净化 - 隐藏规则（只隐藏标记节点，不动视频与聊天） */
-html[data-dy-clean] [data-dy-clean-hide="1"] {
-  display: none !important;
-}
-
-/* 隐藏礼物栏后，底部视频区可能留下空白条，拉高播放器容器 */
-html[data-dy-clean] [data-dy-clean="giftbar"] [id="GiftTrayLayout"] {
+/* 抖音直播净化 - 隐藏规则（只隐藏标记节点，不动视频与聊天）
+   注意：标记值可能是 gift-bar / popularity / audience-rank / gift-effect，
+   必须用「属性存在」选择器，不要写成 ="1"，否则所有标记都不会命中。 */
+html[data-dy-clean] [data-dy-clean-hide] {
   display: none !important;
 }
