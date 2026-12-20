@@ -87,7 +87,10 @@ function scanAll(cfg) {
   if (cfg.hideGiftEffects) {
     document.querySelectorAll('div, span').forEach((e) => {
       const t = (e.textContent || '').trim();
-      const isGift = /送[^\s]{1,12}\s*[x×]\s*\d+/.test(t) || /加入了直播间/.test(t);
+      // 只屏蔽画面上的飘屏礼物（GiftTrayPlugin 内），不再用“加入了直播间”文案——
+      // 聊天区本身也有这种入房提示，按文案会误删弹幕。
+      const inTray = e.closest && e.closest('.GiftTrayPlugin, [class*="GiftTrayPlugin"]');
+      const isGift = inTray && /送[^\s]{1,12}\s*[x×]\s*\d+/.test(t);
       if (!isGift) return;
       if (t.length <= 60) mark(e, 'gift-effect');
     });
@@ -98,7 +101,13 @@ function scanAll(cfg) {
 let timer = null;
 function schedule() {
   if (timer) return;
-  timer = setTimeout(() => { timer = null; if (document.documentElement.getAttribute(ROOT_ATTR)) scanAll(CONFIG); }, 300);
+  timer = setTimeout(() => {
+    timer = null;
+    if (!document.documentElement.getAttribute(ROOT_ATTR)) return;
+    scanAll(CONFIG);
+    // 隐藏礼物栏/榜单后，通知播放器重算尺寸，避免留下空白条
+    try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+  }, 300);
 }
 const obs = new MutationObserver(schedule);
 obs.observe(document.documentElement, { childList: true, subtree: true });

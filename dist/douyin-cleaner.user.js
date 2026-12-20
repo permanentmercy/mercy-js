@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖音直播净化 (Douyin Live Cleaner)
 // @namespace    https://douyin.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  屏蔽抖音直播间的礼物栏、充值入口、人气榜、在线观众榜、飘屏礼物与进房特效，保留视频与聊天弹幕。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/douyin-cleaner.user.js
@@ -16,7 +16,7 @@
 
 (function () {
   'use strict';
-const STYLE_CLEAN = "/* 抖音直播净化 - 隐藏规则（只隐藏标记节点，不动视频与聊天）\n   注意：标记值可能是 gift-bar / popularity / audience-rank / gift-effect，\n   必须用「属性存在」选择器，不要写成 =\"1\"，否则所有标记都不会命中。 */\nhtml[data-dy-clean] [data-dy-clean-hide] {\n  display: none !important;\n}\n";
+const STYLE_CLEAN = "/* 抖音直播净化 - 隐藏规则（只隐藏标记节点，不动视频与聊天）\n   注意：标记值可能是 gift-bar / popularity / audience-rank / gift-effect，\n   必须用「属性存在」选择器，不要写成 =\"1\"，否则所有标记都不会命中。 */\nhtml[data-dy-clean] [data-dy-clean-hide] {\n  display: none !important;\n}\n\n/* 隐藏礼物栏后，视频区要占满空出来的底部空间：\n   直播播放器容器通常有固定高度/底部预留，这里解除并让视频按 contain 铺满。 */\nhtml[data-dy-clean] [data-dy-clean-hide=\"gift-bar\"] {\n  height: 0 !important;\n  min-height: 0 !important;\n  padding: 0 !important;\n  margin: 0 !important;\n}\nhtml[data-dy-clean] [data-dy-clean-hide=\"gift-bar\"] ~ * {\n  /* 让礼物栏之后的兄弟节点（若有）不被挤占 */\n}\nhtml[data-dy-clean] video,\nhtml[data-dy-clean] [class*=\"video-player\"],\nhtml[data-dy-clean] [id*=\"player\"] {\n  object-fit: contain;\n}\n";
 const ATTR = 'data-dy-clean-hide';
 const ROOT_ATTR = 'data-dy-clean';
 const STYLE_ID = 'dy-clean-style';
@@ -105,7 +105,10 @@ function scanAll(cfg) {
   if (cfg.hideGiftEffects) {
     document.querySelectorAll('div, span').forEach((e) => {
       const t = (e.textContent || '').trim();
-      const isGift = /送[^\s]{1,12}\s*[x×]\s*\d+/.test(t) || /加入了直播间/.test(t);
+      // 只屏蔽画面上的飘屏礼物（GiftTrayPlugin 内），不再用“加入了直播间”文案——
+      // 聊天区本身也有这种入房提示，按文案会误删弹幕。
+      const inTray = e.closest && e.closest('.GiftTrayPlugin, [class*="GiftTrayPlugin"]');
+      const isGift = inTray && /送[^\s]{1,12}\s*[x×]\s*\d+/.test(t);
       if (!isGift) return;
       if (t.length <= 60) mark(e, 'gift-effect');
     });
@@ -116,7 +119,13 @@ function scanAll(cfg) {
 let timer = null;
 function schedule() {
   if (timer) return;
-  timer = setTimeout(() => { timer = null; if (document.documentElement.getAttribute(ROOT_ATTR)) scanAll(CONFIG); }, 300);
+  timer = setTimeout(() => {
+    timer = null;
+    if (!document.documentElement.getAttribute(ROOT_ATTR)) return;
+    scanAll(CONFIG);
+    // 隐藏礼物栏/榜单后，通知播放器重算尺寸，避免留下空白条
+    try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+  }, 300);
 }
 const obs = new MutationObserver(schedule);
 obs.observe(document.documentElement, { childList: true, subtree: true });

@@ -7,7 +7,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         抖音直播净化 (Douyin Live Cleaner)
 // @namespace    https://douyin.com/
-// @version      1.0.1
+// @version      1.0.2
 // @description  屏蔽抖音直播间的礼物栏、充值入口、人气榜、在线观众榜、飘屏礼物与进房特效，保留视频与聊天弹幕。
 // @author       Antigravity
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js

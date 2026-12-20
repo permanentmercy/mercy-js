@@ -4,3 +4,20 @@
 html[data-dy-clean] [data-dy-clean-hide] {
   display: none !important;
 }
+
+/* 隐藏礼物栏后，视频区要占满空出来的底部空间：
+   直播播放器容器通常有固定高度/底部预留，这里解除并让视频按 contain 铺满。 */
+html[data-dy-clean] [data-dy-clean-hide="gift-bar"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html[data-dy-clean] [data-dy-clean-hide="gift-bar"] ~ * {
+  /* 让礼物栏之后的兄弟节点（若有）不被挤占 */
+}
+html[data-dy-clean] video,
+html[data-dy-clean] [class*="video-player"],
+html[data-dy-clean] [id*="player"] {
+  object-fit: contain;
+}
