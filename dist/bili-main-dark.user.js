@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         哔哩哔哩深色主题 (Bilibili Dark)
 // @namespace    https://bilibili.com/
-// @version      1.2.0
+// @version      1.2.1
 // @description  为哔哩哔哩网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     https://raw.githubusercontent.com/permanentmercy/mercy-js/main/dist/bili-main-dark.user.js
@@ -81,11 +81,8 @@ function gmFetch(url) {
       responseType: 'arraybuffer',
       headers: { 'Accept': 'text/css,*/*;q=0.1' },
       onload: function (res) {
-        if (res.status < 200 || res.status >= 300) {
-          reject(new Error('[dark] HTTP ' + res.status + ' ' + url));
-          return;
-        }
-        var buf = res.response;
+        // 与原生 fetch 一致：HTTP 4xx/5xx 也 resolve（页面 CSS 里有不少 404 图片，reject 会产生 unhandled rejection）
+        var buf = res.response || new ArrayBuffer(0);
         var m = /\bcontent-type:\s*([^\r\n;]+)/i.exec(res.responseHeaders || '');
         var mime = m ? m[1].trim() : 'text/plain';
         resolve({

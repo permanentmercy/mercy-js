@@ -8,7 +8,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         CSDN深色主题 (CSDN Dark)
 // @namespace    https://csdn.net/
-// @version      1.2.0
+// @version      1.2.1
 // @description  为CSDN网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/代码保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @updateURL     ${GITHUB_RAW}/${MODULE}.user.js
