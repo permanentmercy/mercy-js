@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         番茄小说深色主题 (Fanqie Dark)
 // @namespace    https://fanqienovel.com/
-// @version      1.3.0
+// @version      1.3.1
 // @description  为番茄小说网页版提供柔和深灰暗色主题（避免纯黑刺眼），图片/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js
@@ -13,6 +13,8 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        GM_xmlhttpRequest
+// @connect      *
 // ==/UserScript==
 
 (function () {
@@ -63,7 +65,40 @@ function getEngine() {
   return null;
 }
 
+// DarkReader 的 Dynamic 引擎需要读取站点的跨域样式表（<link href="https://cdn...">）。
+// 浏览器 fetch 受 CORS 限制读不到，必须用 GM_xmlhttpRequest 桥接，并传给 DarkReader.setFetchMethod。
+function gmFetch(url) {
+  return new Promise(function (resolve, reject) {
+    GM_xmlhttpRequest({
+      method: 'GET',
+      url: url,
+      responseType: 'arraybuffer',
+      headers: { 'Accept': 'text/css,*/*;q=0.1' },
+      onload: function (res) {
+        if (res.status < 200 || res.status >= 300) {
+          reject(new Error('[dark] HTTP ' + res.status + ' ' + url));
+          return;
+        }
+        var buf = res.response;
+        var m = /\bcontent-type:\s*([^\r\n;]+)/i.exec(res.responseHeaders || '');
+        var mime = m ? m[1].trim() : 'text/plain';
+        resolve({
+          ok: true,
+          status: res.status,
+          url: res.finalUrl || url,
+          text: function () { return Promise.resolve(new TextDecoder('utf-8').decode(new Uint8Array(buf))); },
+          blob: function () { return Promise.resolve(new Blob([buf], { type: mime })); },
+          arrayBuffer: function () { return Promise.resolve(buf); },
+        });
+      },
+      onerror: function () { reject(new Error('[dark] GM_xmlhttpRequest error ' + url)); },
+      ontimeout: function () { reject(new Error('[dark] GM_xmlhttpRequest timeout ' + url)); },
+    });
+  });
+}
+
 function injectReaderStyle() {
+  if (!document.documentElement) return;
   document.documentElement.classList.add(CLS);
   if (document.getElementById(STYLE_ID + '-reader')) return;
   const el = document.createElement('style');
@@ -73,29 +108,48 @@ function injectReaderStyle() {
 }
 
 let enabled = getStored(KEY, true);
+let domWatcher = null;
+let classWatcher = null;
+
+function ensureClassWatcher() {
+  if (classWatcher || !document.documentElement) return;
+  classWatcher = new MutationObserver(() => {
+    if (enabled && document.documentElement && !document.documentElement.classList.contains(CLS)) injectReaderStyle();
+  });
+  classWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+}
 
 function apply(flag) {
   if (flag) injectReaderStyle();
-  else document.documentElement.classList.remove(CLS);
+  else if (document.documentElement) document.documentElement.classList.remove(CLS);
+  ensureClassWatcher();
   const engine = getEngine();
   if (!engine) {
     console.warn('[' + PREFIX + '-dark] DarkReader 引擎未加载：请联网后重新安装/更新脚本以下载 @require 依赖。');
     return;
   }
+  if (domWatcher) { domWatcher.disconnect(); domWatcher = null; }
   try {
-    if (flag) engine.enable(DR_THEME);
-    else engine.disable();
+    if (!flag) { engine.disable(); return; }
+    if (typeof GM_xmlhttpRequest === 'function' && typeof engine.setFetchMethod === 'function') {
+      engine.setFetchMethod(gmFetch);
+    }
+    // document-start 时 Chromium 可能还没有 documentElement（尚未开始解析），
+    // 此时 DarkReader.enable 内部 appendChild 会抛 null；等根节点出现再启用。
+    if (document.documentElement) { engine.enable(DR_THEME); return; }
+    domWatcher = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      domWatcher.disconnect();
+      domWatcher = null;
+      apply(enabled);
+    });
+    domWatcher.observe(document, { childList: true });
   } catch (err) {
     console.warn('[' + PREFIX + '-dark] DarkReader 调用失败', err);
   }
 }
 
 apply(enabled);
-
-// 站点 SPA 可能重写 <html> class，确保 reader.css 的作用域类不丢
-new MutationObserver(() => {
-  if (enabled && !document.documentElement.classList.contains(CLS)) injectReaderStyle();
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 try {
   if (typeof GM_registerMenuCommand === 'function') {

@@ -8,7 +8,7 @@ const GITHUB_RAW = 'https://raw.githubusercontent.com/permanentmercy/mercy-js/ma
 const HEADER = `// ==UserScript==
 // @name         抖音深色主题 (Douyin Dark)
 // @namespace    https://douyin.com/
-// @version      1.1.0
+// @version      1.1.1
 // @description  为抖音网页版提供柔和深灰暗色主题（避免纯黑刺眼），视频/封面保持原色，可通过油猴菜单一键开关。
 // @author       Antigravity
 // @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js
@@ -20,6 +20,8 @@ const HEADER = `// ==UserScript==
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        GM_xmlhttpRequest
+// @connect      *
 // ==/UserScript==
 `;
 

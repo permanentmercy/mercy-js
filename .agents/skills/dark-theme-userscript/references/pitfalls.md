@@ -125,3 +125,26 @@
 4. 删除 `.git/refs/original`、`git reflog expire --expire=now --all`、`git gc --prune=now` 才能真正清除历史对象。
 5. 重写后 push 用精确 lease：`git push --force-with-lease=refs/heads/main:<远端SHA> origin main`；
    普通 `--force-with-lease` 会因 stale info 被拒。
+
+## 7. 路线 D（DarkReader 引擎）实战坑
+
+### 7.1 跨域样式表：CORS 拦住了 CSS，引擎读不到样式（CSDN 案例）
+
+- 现象：CSDN 安装 1.1.0 后「没有成功应用黑色主题」。
+- 根因：CSDN 博客的 CSS 几乎全在 `csdnimg.cn`（跨域，无 CORS 头），DarkReader 的 Dynamic 引擎要读原始样式再改写，
+  页面环境的 `fetch()` 被 CORS 拦截（控制台：`Embedded Dark Reader cannot access a cross-origin resource ... use DarkReader.setFetchMethod`）。
+  读不到样式 → 拿不到真实颜色 → 主题不生效/只改了一点。
+- 解决：头部加 `// @grant GM_xmlhttpRequest` 与 `// @connect *`；在 `enable()` 前调用
+  `DarkReader.setFetchMethod(gmFetch)`。`gmFetch(url)` 用 `GM_xmlhttpRequest({method:'GET',url,responseType:'arraybuffer'})`，
+  返回一个伪 Response：`{ok,status,url,text(),blob(),arrayBuffer()}`（text() 用 TextDecoder 解码，blob() 需 content-type）。
+- 验证：headless Chrome 在 live CSDN 页面打桩 GM_xmlhttpRequest 后，`data-darkreader-mode=dynamic`，
+  `style.darkreader` 从 0 变 56 个，无 CORS 报错。
+- 判断某站点是否需要：看它的 CSS URL 是否与页面不同源；如果是，就必须桥接。
+
+### 7.2 document-start 时 `document.documentElement` 可能为 null
+
+- 现象：`DarkReader.enable` 抛 `TypeError: Cannot read properties of null (reading 'appendChild')`。
+- 根因：Chromium 的最早注入时刻文档可能还没创建根节点；DarkReader 内部会 `document.documentElement.appendChild`。
+- 解决：enable 前检查 `document.documentElement` 是否存在；不存在则 `new MutationObserver(...).observe(document,{childList:true})`，
+  等根节点出现后再 `enable`（模板 domWatcher 逻辑）。fanqie 的 reader.css 注入和 `classList` 访问同样要先判空。
+- 注意：`document.head` 还没有时 DarkReader 自己会处理（会有 headObserver）；不需要自己等 head。

@@ -108,6 +108,14 @@ public/<site>-dark/vN/plan.md, result.md
 - Header 必须加：
   `// @require      https://cdn.jsdelivr.net/npm/darkreader@4.9.135/darkreader.min.js`
   （开源 MIT，~112KB；首次安装/更新脚本时由油猴下载并缓存；**固定版本号**，不要用 `@latest`）。
+- Header 还必须加 `// @grant GM_xmlhttpRequest` 与 `// @connect *`：Dynamic 引擎要读站点跨域 CDN 的样式表，
+  普通 `fetch` 会被 CORS 拦截（CSDN 的 CSS 全在 csdnimg.cn → 不桥接时读不到样式，页面只改了一点点）。
+  在 `main.js` 里实现 `gmFetch(url)`（GM_xmlhttpRequest `responseType:'arraybuffer'`，返回带
+  `text()/blob()/arrayBuffer()` 的伪 Response），并在 `enable` 前调用
+  `DarkReader.setFetchMethod(gmFetch)`。模板已包含。
+- **document-start 陷阱**：Chromium 注入的最早时刻可能还没有 `document.documentElement`，
+  此时直接 `DarkReader.enable()` 会抛 `Cannot read properties of null (reading 'appendChild')`。
+  模板会先用 MutationObserver 等 `document.documentElement` 出现再 enable（不要删掉 domWatcher 逻辑）。
 - `main.js` 里 `DR_THEME` 固定用统一色板：
   ```js
   DarkReader.enable({
@@ -120,7 +128,7 @@ public/<site>-dark/vN/plan.md, result.md
   取不到时 `console.warn`，不要抛错白屏。
 - 不再需要 `styles/dark.css`、`MutationObserver`、背景图扫描或 `-webkit-text-stroke`：
   Dynamic 引擎直接改写颜色并保留浏览器原生的次像素抗锯齿（文字清晰度、厚度与 Dark Reader 一致）。
-  `textStroke: 0` 就是 Dark Reader 默认设置；想要更粗可调 0.1–0.3。
+   `textStroke: 0` 就是 Dark Reader 默认设置；想要更粗可调 0.1–0.3。
 - 脚本体积很小（~3KB + @require 依赖）；不要自己内联 darkreader 源码。
 - 本地开发/构建流程不变（watch-userscripts.mjs + 油猴从硬盘跟踪更改）。
 - 需要 **额外 @require 权限/网络**：首次装完若显示没有变暗，检查油猴是否成功下载了 jsDelivr 上的依赖，
