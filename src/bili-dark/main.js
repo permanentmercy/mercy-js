@@ -66,6 +66,55 @@ function forceDarkCss() {
   }
 }
 
+// 直播页有少量组件把浅色写死在样式里（导航栏、弹幕菜单、礼物卡片等），
+// 不读主题变量。运行时把近白背景/近黑文字改成统一深色，覆盖这些漏网区域。
+const normalized = new Set();
+function normalizeNode(rootEl) {
+  if (!rootEl || !rootEl.querySelectorAll) return;
+  const nodes = [rootEl, ...rootEl.querySelectorAll('*')];
+  for (const el of nodes) {
+    if (normalized.has(el)) continue;
+    if (el.tagName === 'VIDEO' || el.tagName === 'CANVAS' || el.tagName === 'IMG') continue;
+    let cs;
+    try { cs = getComputedStyle(el); } catch (_) { continue; }
+
+    const bg = cs.backgroundColor || '';
+    const bm = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/);
+    if (bm) {
+      const r = +bm[1], g = +bm[2], b = +bm[3];
+      const a = bm[4] === undefined ? 1 : +bm[4];
+      if (a >= 0.5 && r > 235 && g > 235 && b > 235) {
+        el.style.setProperty('background-color', '#2b2b2b', 'important');
+        normalized.add(el);
+      }
+    }
+
+    const col = cs.color || '';
+    const cm = col.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (cm && +cm[1] < 70 && +cm[2] < 70 && +cm[3] < 70) {
+      el.style.setProperty('color', '#dfdfdf', 'important');
+      normalized.add(el);
+    }
+  }
+}
+
+let colorTimer = null;
+function scheduleColorNormalize(node) {
+  clearTimeout(colorTimer);
+  colorTimer = setTimeout(() => {
+    if (node) normalizeNode(node);
+    else normalizeNode(document.body || document.documentElement);
+  }, 400);
+}
+
+function clearNormalized() {
+  for (const el of normalized) {
+    el.style.removeProperty('background-color');
+    el.style.removeProperty('color');
+  }
+  normalized.clear();
+}
+
 function apply(enabled) {
   injectStyle();
   root.classList.toggle(CLS, enabled);
@@ -73,7 +122,9 @@ function apply(enabled) {
     root.setAttribute('lab-style', 'dark');
     setCookie('theme_style', 'dark');
     forceDarkCss();
+    scheduleColorNormalize();
   } else {
+    clearNormalized();
     if (originalLabStyle === null) root.removeAttribute('lab-style');
     else root.setAttribute('lab-style', originalLabStyle);
     restoreCookie('theme_style', getStored(ORIG_KEY, '__none__'));
@@ -88,9 +139,12 @@ let enabled = getStored(KEY, true);
 apply(enabled);
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => { if (enabled) forceDarkCss(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    if (enabled) { forceDarkCss(); scheduleColorNormalize(); }
+  });
 } else {
   forceDarkCss();
+  scheduleColorNormalize();
 }
 
 new MutationObserver(() => {
@@ -106,6 +160,18 @@ new MutationObserver(() => {
   childList: true,
   subtree: true,
 });
+
+// 直播弹幕/礼物节点不断插入，只处理新增节点，避免每 400ms 全量重扫
+new MutationObserver((records) => {
+  if (!enabled) return;
+  const added = [];
+  for (const r of records) {
+    for (const n of r.addedNodes) {
+      if (n.nodeType === 1) added.push(n);
+    }
+  }
+  if (added.length) scheduleColorNormalize(added);
+}).observe(document.documentElement, { childList: true, subtree: true });
 
 try {
   if (typeof GM_registerMenuCommand === 'function') {

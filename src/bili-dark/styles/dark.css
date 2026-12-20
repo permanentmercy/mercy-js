@@ -30,6 +30,26 @@ html.bili-dark {
   --line_light: #3a3a3a;
   --line_regular: #454545;
   --line_bold: #555555;
+
+  /* 原始中性色板：部分组件直接用 --Ga*/--Wh* 而非语义变量 */
+  --Ga0: #202020;
+  --Ga0_s: #2b2b2b;
+  --Ga1: #1b1b1b;
+  --Ga1_s: #2b2b2b;
+  --Ga2: #333333;
+  --Ga3: #3a3a3a;
+  --Ga4: #5a5a5a;
+  --Ga5: #7a7a7a;
+  --Ga6: #8f8f8f;
+  --Ga7: #a8a8a8;
+  --Ga8: #c0c0c0;
+  --Ga9: #d0d0d0;
+  --Ga10: #dfdfdf;
+  --Ga11: #2b2b2b;
+  --Ga12: #333333;
+  --Ga13: #2b2b2b;
+  --Wh0: #202020;
+  --Wh0_s: #333333;
 }
 
 html.bili-dark ::selection { background: #3b6fd4; color: #fff; }
